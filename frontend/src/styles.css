@@ -288,6 +288,11 @@ body {
   }
 }
 
+/* Compact logo uploader: avatar and instructions in one row, centred in a slim drop area. */
+.sx-dropzone[data-compact] {
+  padding: 12px 16px;
+}
+
 /* ---------------------------------------------------------------- notes card */
 
 .sx-notes-heading input {

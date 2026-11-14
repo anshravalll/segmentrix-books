@@ -1,6 +1,5 @@
 import {
   ActionIcon,
-  Box,
   Button,
   Checkbox,
   Group,
@@ -167,13 +166,7 @@ export function ClientFormPage() {
                 hint="Without a logo, the first letter of the name is shown."
                 value={v.logo}
                 onChange={(x) => form.setFieldValue('logo', x)}
-                height={96}
-                aside={
-                  // How the client appears in lists; on phones the drop area alone shows the logo.
-                  <Box visibleFrom="xs">
-                    <ClientAvatar name={v.name || '?'} logo={v.logo} size={64} />
-                  </Box>
-                }
+                avatar={<ClientAvatar name={v.name || '?'} logo={v.logo} size={56} />}
               />
             </div>
             <Space h="md" />
