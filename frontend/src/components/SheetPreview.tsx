@@ -22,7 +22,7 @@ export function SheetPreview({ doc }: { doc: DocView }) {
   const scale = width ? Math.min(1, width / SHEET_WIDTH) : 0;
   return (
     <div ref={ref}>
-      <div style={{ zoom: scale || 0.01, visibility: scale ? 'visible' : 'hidden' }}>
+      <div className="sx-sheet-zoom" style={{ zoom: scale || 0.01, visibility: scale ? 'visible' : 'hidden' }}>
         <InvoiceDocument doc={doc} />
       </div>
     </div>

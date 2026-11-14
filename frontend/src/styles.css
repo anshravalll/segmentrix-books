@@ -92,6 +92,15 @@ body {
 
 .sx-page {
   max-width: 1320px;
+}
+
+@media (min-width: 1920px) {
+  .sx-page {
+    max-width: 1560px;
+  }
+}
+
+.sx-page {
   margin: 0 auto;
   padding: 28px 32px 64px;
 }
@@ -157,6 +166,25 @@ body {
   border-radius: 3px;
   margin-right: 6px;
   vertical-align: -1px;
+}
+
+.sx-print-sheet {
+  max-width: 816px; /* the sheet at full size */
+  margin: 0 auto;
+  padding: 0 8px;
+}
+
+/* ---------------------------------------------------------------- phone list cards */
+
+.sx-row-card {
+  padding: 12px 16px;
+  overflow: hidden;
+  border-top: 1px solid var(--sx-rule);
+  cursor: pointer;
+}
+
+.sx-row-card:active {
+  background: #f5f7fb;
 }
 
 /* ---------------------------------------------------------------- editor desk */
@@ -463,6 +491,11 @@ body {
   }
   .print-root > div:not(.no-print) {
     display: block !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .sx-sheet-zoom {
+    zoom: 1 !important;
   }
 }
 

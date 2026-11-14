@@ -20,12 +20,15 @@ const RAIL = 72;
 
 export function Layout() {
   const [opened, { toggle, close }] = useDisclosure();
-  // Desktop only: the sidebar shrinks to an icon rail. Remembered across visits; Ctrl/Cmd+B toggles it.
-  const [mini, setMini] = useLocalStorage({ key: 'sx-nav-mini', defaultValue: false });
+  // Tablets and up: the sidebar can shrink to an icon rail. 'auto' uses the rail below 1200px,
+  // where the full sidebar would squeeze the page; a click or Ctrl/Cmd+B pins a choice.
+  const [pref, setPref] = useLocalStorage<'auto' | 'rail' | 'wide'>({ key: 'sx-nav', defaultValue: 'auto' });
   const desktop = useMediaQuery('(min-width: 48em)', true);
-  const rail = mini && desktop;
+  const roomy = useMediaQuery('(min-width: 75em)', true);
+  const rail = desktop && (pref === 'rail' || (pref === 'auto' && !roomy));
+  const toggleRail = () => setPref(rail ? 'wide' : 'rail');
   const { pathname } = useLocation();
-  useHotkeys([['mod+B', () => setMini((m) => !m)]]);
+  useHotkeys([['mod+B', toggleRail]]);
 
   return (
     <AppShell
@@ -84,7 +87,7 @@ export function Layout() {
               <ActionIcon
                 variant="subtle"
                 color="gray.4"
-                onClick={() => setMini(!mini)}
+                onClick={toggleRail}
                 aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'}
                 visibleFrom="sm"
               >
