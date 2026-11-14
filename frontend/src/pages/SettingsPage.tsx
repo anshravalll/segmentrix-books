@@ -86,11 +86,19 @@ function ImagePicker({
   );
 }
 
+const EMPTY_BUSINESS: Business = {
+  name: '', street: '', city: '', state: '', state_code: '', pincode: '', country: 'India',
+  gstin: '', pan: '', email: '', phone: '', website: '', logo: null, signature: null,
+  signature_label: 'Authorised Signatory', bank_account_name: '', bank_account_number: '',
+  bank_ifsc: '', bank_account_type: 'Current', bank_name: '', upi_id: '', invoice_prefix: 'INV',
+  proforma_prefix: 'PI', default_due_days: 15, default_terms: '', default_notes: '',
+};
+
 export function SettingsPage() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['business'], queryFn: api.business });
   const form = useForm<Business>({
-    initialValues: {} as Business,
+    initialValues: EMPTY_BUSINESS,
     validate: {
       name: (v) => (v?.trim() ? null : 'Enter your business name, it prints on every invoice'),
       state_code: (v) => (v ? null : 'Choose your state, it decides CGST/SGST or IGST'),
@@ -184,11 +192,13 @@ export function SettingsPage() {
             <SimpleGrid cols={{ base: 1, sm: 3 }}>
               <TextInput
                 label="Invoice prefix"
+                withAsterisk
                 description={`Next: ${v.invoice_prefix || 'INV'}/${fy}/…`}
                 {...form.getInputProps('invoice_prefix')}
               />
               <TextInput
                 label="Proforma prefix"
+                withAsterisk
                 description={`Next: ${v.proforma_prefix || 'PI'}/${fy}/…`}
                 {...form.getInputProps('proforma_prefix')}
               />
