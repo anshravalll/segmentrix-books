@@ -1,0 +1,586 @@
+{
+  "business": {
+    "name": "Segmentrix Solutions LLP",
+    "street": "402, Demo Business Park, Old Padra Road",
+    "city": "Vadodara",
+    "state": "Gujarat",
+    "state_code": "24",
+    "pincode": "390007",
+    "country": "India",
+    "gstin": "24ABCFS1234K1Z9",
+    "pan": "ABCFS1234K",
+    "email": "billing@segmentrix.example",
+    "phone": "+91 90000 00000",
+    "website": "segmentrix.com",
+    "bank_account_name": "Segmentrix Solutions LLP",
+    "bank_account_number": "000123456789",
+    "bank_ifsc": "DEMO0001234",
+    "bank_account_type": "Current",
+    "bank_name": "Demo Bank Ltd",
+    "upi_id": "segmentrix@demobank",
+    "invoice_prefix": "PSI",
+    "proforma_prefix": "PI",
+    "default_due_days": 15,
+    "default_terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction."
+  },
+  "clients": [
+    {
+      "name": "Aarav Textiles Pvt. Ltd.",
+      "industry": "Apparel & Fashion",
+      "gstin": "24AABCA1234F1Z5",
+      "pan": "AABCA1234F",
+      "street": "Plot 18, Sachin GIDC",
+      "city": "Surat",
+      "state": "Gujarat",
+      "state_code": "24",
+      "pincode": "394230",
+      "email": "accounts@aaravtextiles.example",
+      "phone": "+91 98250 11111",
+      "show_email_on_invoice": true,
+      "default_due_days": 15,
+      "alias": "Aarav",
+      "shipping_addresses": [
+        {
+          "label": "Warehouse",
+          "street": "Godown 4, Kadodara Road",
+          "city": "Surat",
+          "state": "Gujarat",
+          "state_code": "24",
+          "pincode": "394327",
+          "country": "India"
+        }
+      ],
+      "custom_fields": [
+        {
+          "label": "Vendor code",
+          "value": "V-20931",
+          "show_on_invoice": true
+        }
+      ],
+      "notes": "Prefers invoices on the last working day of the month.",
+      "contacts": [
+        {
+          "name": "Riya Mehta",
+          "designation": "Finance Manager",
+          "email": "riya@aaravtextiles.example",
+          "phone": "+91 98250 11112",
+          "is_primary": true
+        },
+        {
+          "name": "Kunal Shah",
+          "designation": "IT Head",
+          "email": "kunal@aaravtextiles.example",
+          "phone": "+91 98250 11113"
+        }
+      ]
+    },
+    {
+      "name": "Bluepeak Analytics Pvt. Ltd.",
+      "industry": "Information Technology",
+      "gstin": "27AAFCB5678K1Z2",
+      "pan": "AAFCB5678K",
+      "street": "7th Floor, Riverside Tech Park, Baner",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "state_code": "27",
+      "pincode": "411045",
+      "email": "ap@bluepeak.example",
+      "phone": "+91 99200 22222",
+      "default_due_days": 30,
+      "contacts": [
+        {
+          "name": "Arjun Iyer",
+          "designation": "Procurement Lead",
+          "email": "arjun@bluepeak.example",
+          "phone": "+91 99200 22223",
+          "is_primary": true
+        }
+      ]
+    },
+    {
+      "name": "Coastline Foods LLP",
+      "industry": "Food & Beverages",
+      "gstin": "32AAKFC9012M1Z7",
+      "pan": "AAKFC9012M",
+      "street": "Door 21/440, Marine Drive",
+      "city": "Kochi",
+      "state": "Kerala",
+      "state_code": "32",
+      "pincode": "682031",
+      "email": "finance@coastlinefoods.example",
+      "phone": "+91 94470 33333",
+      "contacts": [
+        {
+          "name": "Anna Thomas",
+          "designation": "Partner",
+          "email": "anna@coastlinefoods.example",
+          "phone": "+91 94470 33334",
+          "is_primary": true
+        }
+      ]
+    },
+    {
+      "name": "Northwind Retail Inc.",
+      "industry": "Retail",
+      "currency": "USD",
+      "tax_treatment": "overseas",
+      "street": "1200 Congress Avenue, Suite 500",
+      "city": "Austin",
+      "state": "Texas",
+      "pincode": "78701",
+      "country": "United States",
+      "email": "payables@northwind.example",
+      "phone": "+1 512 555 0144",
+      "default_due_days": 30,
+      "contacts": [
+        {
+          "name": "Emily Carter",
+          "designation": "Director of E-commerce",
+          "email": "emily@northwind.example",
+          "phone": "+1 512 555 0145",
+          "is_primary": true
+        }
+      ]
+    },
+    {
+      "name": "Hillcrest Clinics",
+      "industry": "Healthcare",
+      "tax_treatment": "unregistered",
+      "entity_type": "individual",
+      "street": "12, Alkapuri Society, R.C. Dutt Road",
+      "city": "Vadodara",
+      "state": "Gujarat",
+      "state_code": "24",
+      "pincode": "390007",
+      "email": "dr.desai@hillcrest.example",
+      "phone": "+91 97120 44444",
+      "show_phone_on_invoice": true,
+      "contacts": [
+        {
+          "name": "Dr. Neha Desai",
+          "designation": "Owner",
+          "email": "dr.desai@hillcrest.example",
+          "phone": "+91 97120 44444",
+          "is_primary": true
+        }
+      ]
+    },
+    {
+      "name": "Greenleaf Agro Exports",
+      "kind": "prospect",
+      "industry": "Agriculture",
+      "gstin": "27AAHFG3456P1Z4",
+      "pan": "AAHFG3456P",
+      "street": "Survey 88, Dindori Road",
+      "city": "Nashik",
+      "state": "Maharashtra",
+      "state_code": "27",
+      "pincode": "422004",
+      "email": "hello@greenleafagro.example",
+      "contacts": [
+        {
+          "name": "Sameer Patil",
+          "designation": "Founder",
+          "email": "sameer@greenleafagro.example",
+          "phone": "+91 98220 55555",
+          "is_primary": true
+        }
+      ]
+    },
+    {
+      "name": "Old Harbour Logistics",
+      "archived": true,
+      "industry": "Logistics",
+      "gstin": "27AACCO7890Q1Z1",
+      "pan": "AACCO7890Q",
+      "street": "Unit 9, Nhava Sheva Road",
+      "city": "Navi Mumbai",
+      "state": "Maharashtra",
+      "state_code": "27",
+      "pincode": "400707",
+      "notes": "Contract ended March 2026.",
+      "contacts": [
+        {
+          "name": "Vikram Rao",
+          "designation": "Operations Head",
+          "email": "vikram@oldharbour.example",
+          "is_primary": true
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "client": "Old Harbour Logistics",
+      "number": "PSI/25-26/00041",
+      "issue_date": "2026-02-10",
+      "due_date": "2026-02-25",
+      "items": [
+        {
+          "name": "Odoo ERP implementation (FY 25-26 phase 2)",
+          "description": "",
+          "hsn_sac": "998314",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 180000,
+          "gst_rate": 18
+        }
+      ],
+      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
+      "payments": [
+        {
+          "paid_on": "2026-02-24",
+          "amount": 194400.0,
+          "tds": 18000.0,
+          "method": "Bank transfer",
+          "reference": "NEFT N0552189",
+          "note": "TDS 10% u/s 194J"
+        }
+      ]
+    },
+    {
+      "client": "Aarav Textiles Pvt. Ltd.",
+      "number": "PSI/26-27/00001",
+      "issue_date": "2026-04-18",
+      "due_date": "2026-05-03",
+      "items": [
+        {
+          "name": "ERP customisation: production module",
+          "description": "Work orders, BOM costing and shift reports",
+          "hsn_sac": "998314",
+          "quantity": 96,
+          "unit": "HRS",
+          "rate": 1200,
+          "gst_rate": 18
+        },
+        {
+          "name": "User training (on-site)",
+          "description": "",
+          "hsn_sac": "998314",
+          "quantity": 2,
+          "unit": "DAY",
+          "rate": 15000,
+          "gst_rate": 18
+        }
+      ],
+      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
+      "po_number": "ATPL/PO/2026/014",
+      "po_date": "2026-04-02",
+      "notes": "Task list\nProduction module (96 hrs x 1,200.00)\nOn-site training at Sachin GIDC, 2 days",
+      "payments": [
+        {
+          "paid_on": "2026-05-02",
+          "amount": 156816.0,
+          "tds": 14520.0,
+          "method": "Bank transfer",
+          "reference": "NEFT N1240098",
+          "note": "TDS 10% u/s 194J"
+        }
+      ]
+    },
+    {
+      "client": "Bluepeak Analytics Pvt. Ltd.",
+      "number": "PSI/26-27/00002",
+      "issue_date": "2026-05-10",
+      "due_date": "2026-06-09",
+      "items": [
+        {
+          "name": "Sales analytics dashboard",
+          "description": "Power BI dashboards on the sales warehouse, 6 reports",
+          "hsn_sac": "998314",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 240000,
+          "gst_rate": 18
+        },
+        {
+          "name": "Cloud hosting (annual)",
+          "description": "",
+          "hsn_sac": "998315",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 36000,
+          "gst_rate": 18
+        }
+      ],
+      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
+      "payments": [
+        {
+          "paid_on": "2026-06-05",
+          "amount": 298080.0,
+          "tds": 27600.0,
+          "method": "Bank transfer",
+          "reference": "RTGS BPA0605",
+          "note": "TDS 10% u/s 194J"
+        }
+      ]
+    },
+    {
+      "client": "Coastline Foods LLP",
+      "number": "PSI/26-27/00003",
+      "issue_date": "2026-06-02",
+      "due_date": "2026-06-17",
+      "items": [
+        {
+          "name": "Website redesign",
+          "description": "",
+          "hsn_sac": "998314",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 95000,
+          "gst_rate": 18
+        }
+      ],
+      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
+      "notes": "Raised in error; replaced by proforma PI/26-27/00001.",
+      "cancelled": true
+    },
+    {
+      "client": "Northwind Retail Inc.",
+      "number": "PSI/26-27/00004",
+      "issue_date": "2026-07-15",
+      "due_date": "2026-08-14",
+      "items": [
+        {
+          "name": "Shopify to ERP integration",
+          "description": "Orders, inventory and refunds sync",
+          "hsn_sac": "998314",
+          "quantity": 40,
+          "unit": "HRS",
+          "rate": 1500,
+          "gst_rate": 0
+        }
+      ],
+      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
+      "currency": "USD",
+      "notes": "Export of services under LUT without payment of IGST.",
+      "payments": [
+        {
+          "paid_on": "2026-08-10",
+          "amount": 60000.0,
+          "tds": 0.0,
+          "method": "Bank transfer",
+          "reference": "SWIFT 0810NWR",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "client": "Aarav Textiles Pvt. Ltd.",
+      "number": "PSI/26-27/00005",
+      "issue_date": "2026-08-20",
+      "due_date": "2026-09-04",
+      "items": [
+        {
+          "name": "Annual maintenance contract (AMC)",
+          "description": "Support, bug fixes and minor changes, Aug 2026 to Jul 2027",
+          "hsn_sac": "998314",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 120000,
+          "gst_rate": 18
+        }
+      ],
+      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
+      "payments": [
+        {
+          "paid_on": "2026-09-03",
+          "amount": 60000,
+          "tds": 6000,
+          "method": "Bank transfer",
+          "reference": "NEFT N1390211",
+          "note": "First instalment, TDS 10%"
+        }
+      ]
+    },
+    {
+      "client": "Bluepeak Analytics Pvt. Ltd.",
+      "number": "PSI/26-27/00006",
+      "issue_date": "2026-09-12",
+      "due_date": "2026-10-12",
+      "items": [
+        {
+          "name": "Data pipeline: CRM to warehouse",
+          "description": "",
+          "hsn_sac": "998314",
+          "quantity": 60,
+          "unit": "HRS",
+          "rate": 1400,
+          "gst_rate": 18
+        },
+        {
+          "name": "Cloud hosting (quarterly add-on)",
+          "description": "",
+          "hsn_sac": "998315",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 9000,
+          "gst_rate": 18
+        }
+      ],
+      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction."
+    },
+    {
+      "client": "Coastline Foods LLP",
+      "doc_type": "proforma",
+      "number": "PI/26-27/00001",
+      "issue_date": "2026-09-28",
+      "due_date": "2026-10-05",
+      "items": [
+        {
+          "name": "Website redesign",
+          "description": "12 pages, CMS, product catalogue",
+          "hsn_sac": "998314",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 95000,
+          "gst_rate": 18
+        },
+        {
+          "name": "SEO setup",
+          "description": "",
+          "hsn_sac": "998314",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 20000,
+          "gst_rate": 18
+        }
+      ],
+      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
+      "notes": "50% advance to start the work."
+    },
+    {
+      "client": "Coastline Foods LLP",
+      "number": "PSI/26-27/00007",
+      "issue_date": "2026-10-05",
+      "due_date": "2026-10-20",
+      "items": [
+        {
+          "name": "Website redesign",
+          "description": "12 pages, CMS, product catalogue",
+          "hsn_sac": "998314",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 95000,
+          "gst_rate": 18
+        },
+        {
+          "name": "SEO setup",
+          "description": "",
+          "hsn_sac": "998314",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 20000,
+          "gst_rate": 18
+        }
+      ],
+      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
+      "from_proforma": "PI/26-27/00001",
+      "payments": [
+        {
+          "paid_on": "2026-10-07",
+          "amount": 67850,
+          "tds": 0,
+          "method": "UPI",
+          "reference": "UPI 628103774512",
+          "note": "50% advance"
+        }
+      ]
+    },
+    {
+      "client": "Aarav Textiles Pvt. Ltd.",
+      "number": "PSI/26-27/00008",
+      "issue_date": "2026-10-31",
+      "due_date": "2026-11-15",
+      "items": [
+        {
+          "name": "ERP customisation: dispatch module",
+          "description": "",
+          "hsn_sac": "998314",
+          "quantity": 70,
+          "unit": "HRS",
+          "rate": 1200,
+          "gst_rate": 18
+        }
+      ],
+      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
+      "po_number": "ATPL/PO/2026/051",
+      "po_date": "2026-10-01",
+      "notes": "Task list\nDispatch planning, e-way bill fields, gate pass print"
+    },
+    {
+      "client": "Hillcrest Clinics",
+      "number": "PSI/26-27/00009",
+      "issue_date": "2026-11-10",
+      "due_date": "2026-11-25",
+      "items": [
+        {
+          "name": "Appointment booking website",
+          "description": "",
+          "hsn_sac": "998314",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 45000,
+          "gst_rate": 18
+        },
+        {
+          "name": "Domain and hosting (1 year)",
+          "description": "",
+          "hsn_sac": "998315",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 6000,
+          "gst_rate": 18
+        }
+      ],
+      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction."
+    },
+    {
+      "client": "Bluepeak Analytics Pvt. Ltd.",
+      "number": "PSI/26-27/00010",
+      "issue_date": "2026-11-12",
+      "due_date": "2026-12-12",
+      "items": [
+        {
+          "name": "Duplicate entry",
+          "description": "",
+          "hsn_sac": "998314",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 1000,
+          "gst_rate": 18
+        }
+      ],
+      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
+      "deleted": true
+    },
+    {
+      "client": "Greenleaf Agro Exports",
+      "doc_type": "proforma",
+      "number": "PI/26-27/00002",
+      "issue_date": "2026-11-08",
+      "due_date": "2026-11-22",
+      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
+      "items": [
+        {
+          "name": "Export documentation portal",
+          "description": "Shipping bills, certificates of origin, buyer portal",
+          "hsn_sac": "998314",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 210000,
+          "gst_rate": 18
+        },
+        {
+          "name": "Cloud hosting (annual)",
+          "description": "",
+          "hsn_sac": "998315",
+          "quantity": 1,
+          "unit": "JOB",
+          "rate": 30000,
+          "gst_rate": 18
+        }
+      ]
+    }
+  ]
+}

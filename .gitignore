@@ -3,6 +3,3 @@ dist/
 .DS_Store
 graphify-out/
 *.zip
-# screenshots show real GSTIN/bank details from the seed data
-docs/*.png
-docs/screens/
