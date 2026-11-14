@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { Business, ClientInput, DocType, Invoice, InvoiceStatus } from '../api';
+import type { Business, ClientInput, DocType, Invoice } from '../api';
 import { fmtDate } from '../lib/format';
 import { OTHER_COUNTRY, stateName } from '../lib/states';
 
@@ -43,11 +43,7 @@ export interface DocView {
   total: number;
   notes_title?: string;
   notes: string;
-  terms?: string; // no longer printed; kept so older invoices still type-check
   show_bank_details: boolean;
-  status?: InvoiceStatus;
-  paid?: number;
-  balance?: number;
 }
 
 export function docFromInvoice(inv: Invoice): DocView {

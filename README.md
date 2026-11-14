@@ -33,7 +33,7 @@ Tests: `cd backend && .venv/bin/python -m pytest`.
 
 `backend/seed_data.json` is **fictional**: every GSTIN, PAN, bank account, phone number and email in it is made up. It loads a connected data set:
 
-- business profile (Vadodara, Gujarat) with bank and UPI details and default terms
+- business profile (Vadodara, Gujarat) with bank and UPI details
 - 7 clients: same-state (CGST + SGST), other-state (IGST), an overseas USD client (export), an unregistered client, a prospect and an archived client, each with contacts
 - 11 invoices and 2 proforma invoices covering every status: paid (with 10% TDS), part-paid, unpaid, overdue, cancelled, deleted, a previous financial year, and a proforma converted into an invoice
 
@@ -74,7 +74,7 @@ To move to a hosted Postgres later (Neon, Supabase, Railway and others have free
 DATABASE_URL=postgresql+psycopg://user:password@host:5432/dbname
 ```
 
-Tables are created on start-up, and columns added in later versions (listed in `backend/app/db.py`) are added to an existing database automatically. Move to Alembic migrations before making bigger model changes once real data is in a hosted database.
+Tables are created on start-up. While this is a proof of concept the models change freely and there are no migrations: after pulling a model change, delete `backend/data/books.db` and run `seed.py` again. Add Alembic before real data lives in a hosted database.
 
 ## Connecting your portal
 

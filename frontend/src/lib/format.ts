@@ -24,37 +24,6 @@ export function fiscalYear(d: Date | string) {
   return `${String(start % 100).padStart(2, '0')}-${String((start + 1) % 100).padStart(2, '0')}`;
 }
 
-const ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
-  'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-
-function below100(n: number) {
-  return n < 20 ? ONES[n] : `${TENS[Math.floor(n / 10)]}${n % 10 ? ` ${ONES[n % 10]}` : ''}`;
-}
-function below1000(n: number) {
-  const h = Math.floor(n / 100);
-  const r = n % 100;
-  return [h ? `${ONES[h]} Hundred` : '', r ? below100(r) : ''].filter(Boolean).join(' ');
-}
-
-/** Indian system: 147264 -> "One Lakh Forty Seven Thousand Two Hundred Sixty Four". */
-export function inWords(amount: number, currency = 'INR') {
-  const whole = Math.floor(Math.abs(amount));
-  const fraction = Math.round((Math.abs(amount) - whole) * 100);
-  const parts: string[] = [];
-  let n = whole;
-  const crore = Math.floor(n / 1e7); n %= 1e7;
-  const lakh = Math.floor(n / 1e5); n %= 1e5;
-  const thousand = Math.floor(n / 1e3); n %= 1e3;
-  if (crore) parts.push(`${crore >= 100 ? below1000(crore) : below100(crore)} Crore`);
-  if (lakh) parts.push(`${below100(lakh)} Lakh`);
-  if (thousand) parts.push(`${below100(thousand)} Thousand`);
-  if (n) parts.push(below1000(n));
-  const [unit, sub] = currency === 'INR' ? ['Rupees', 'Paise'] : [currency, 'Cents'];
-  const main = `${unit} ${parts.join(' ') || 'Zero'}`;
-  return `${main}${fraction ? ` and ${below100(fraction)} ${sub}` : ''} Only`;
-}
-
 export function initials(name: string) {
   return (name.trim()[0] ?? '?').toUpperCase();
 }
