@@ -85,8 +85,8 @@ export function ClientFormPage() {
     initialValues: emptyClient(),
     validate: {
       name: (v) => (v.trim() ? null : "Enter the client's business name"),
-      gstin: (v) => (!v || GSTIN_RE.test(v.trim().toUpperCase()) ? null : 'A GSTIN has 15 characters, like 24AAJCR8656B1ZA'),
-      pan: (v) => (!v || /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(v.trim().toUpperCase()) ? null : 'A PAN has 10 characters, like AAJCR8656B'),
+      gstin: (v) => (!v || GSTIN_RE.test(v.trim().toUpperCase()) ? null : 'A GSTIN has 15 characters, like 24AABCA1234F1Z5'),
+      pan: (v) => (!v || /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(v.trim().toUpperCase()) ? null : 'A PAN has 10 characters, like AABCA1234F'),
       email: (v) => (!v || /^\S+@\S+\.\S+$/.test(v) ? null : 'Enter a valid email address'),
     },
   });
@@ -185,7 +185,7 @@ export function ClientFormPage() {
             <SimpleGrid cols={{ base: 1, sm: 2 }}>
               <TextInput
                 label="GSTIN"
-                placeholder="24AAJCR8656B1ZA"
+                placeholder="24AABCA1234F1Z5"
                 description="State and PAN are filled in from it"
                 {...form.getInputProps('gstin')}
                 onChange={(e) => onGstin(e.currentTarget.value)}

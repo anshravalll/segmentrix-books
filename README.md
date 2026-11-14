@@ -7,14 +7,14 @@ Client and invoice management for Segmentrix Solutions LLP: GST invoices, profor
 
 ## Run it locally
 
-You need Python 3.11+ and Node 20+.
+You need Python 3.11+ (tested on 3.13 and 3.14) and Node 20+.
 
 ```bash
 # 1. API (http://127.0.0.1:8000, docs at /docs)
 cd backend
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip
-.venv/bin/python seed.py seed_data.json          # optional: your business profile + 5 clients + PSI/26-27/00029
+.venv/bin/python seed.py                         # optional: fictional demo data (see below)
 .venv/bin/uvicorn app.main:app --reload --port 8000
 ```
 
@@ -28,6 +28,20 @@ npm run dev
 For a single process in production, run `npm run build` in `frontend/`; FastAPI then serves `frontend/dist` itself, so only `uvicorn app.main:app --host 0.0.0.0 --port 8000` is needed.
 
 Tests: `cd backend && .venv/bin/python -m pytest`.
+
+## Demo data
+
+`backend/seed_data.json` is **fictional**: every GSTIN, PAN, bank account, phone number and email in it is made up. It loads a connected data set:
+
+- business profile (Vadodara, Gujarat) with bank and UPI details and default terms
+- 7 clients: same-state (CGST + SGST), other-state (IGST), an overseas USD client (export), an unregistered client, a prospect and an archived client, each with contacts
+- 11 invoices and 2 proforma invoices covering every status: paid (with 10% TDS), part-paid, unpaid, overdue, cancelled, deleted, a previous financial year, and a proforma converted into an invoice
+
+Running `seed.py` twice is safe: existing clients and numbers are skipped. To load your own data, put it in `backend/seed_data.local.json` (gitignored) and run `.venv/bin/python seed.py seed_data.local.json`.
+
+![Invoices](docs/screens/1-invoices.png)
+![New invoice with live preview](docs/screens/2-new-invoice.png)
+![Client details](docs/screens/5-client-drawer.png)
 
 ## What it does
 
@@ -85,4 +99,4 @@ Set `CORS_ORIGINS` (comma-separated) to allow your portal's origin, and `VITE_AP
 
 ## Files to keep private
 
-`backend/seed_data.json` holds your GSTIN and bank account, and `backend/data/` holds the database. Both are in `.gitignore`.
+`backend/seed_data.local.json` is for your real GSTIN and bank account, and `backend/data/` holds the database. Both are in `.gitignore`.

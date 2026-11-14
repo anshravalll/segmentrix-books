@@ -3,4 +3,4 @@ __pycache__/
 data/
 *.db
 # real business data, keep out of git
-seed_data.json
+seed_data.local.json

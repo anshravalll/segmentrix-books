@@ -89,10 +89,13 @@ def list_invoices(
 def summary(
     date_from: Optional[date] = None,
     date_to: Optional[date] = None,
+    currency: str = "INR",
     session: Session = Depends(get_session),
 ):
+    # Totals in different currencies can't be added together, so summarise one at a time.
     stmt = select(Invoice).where(
         Invoice.doc_type == "invoice",
+        Invoice.currency == currency,
         Invoice.deleted == False,  # noqa: E712
         Invoice.cancelled == False,  # noqa: E712
     )
@@ -105,6 +108,7 @@ def summary(
     rows = [to_list_out(i, *paid[i.id]) for i in invoices]
     overdue = [r for r in rows if r.status == "overdue"]
     return Summary(
+        currency=currency,
         invoiced=round(sum(r.total for r in rows), 2),
         collected=round(sum(r.paid for r in rows), 2),
         outstanding=round(sum(r.balance for r in rows), 2),
