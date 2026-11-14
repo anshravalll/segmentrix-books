@@ -360,6 +360,7 @@ export function InvoiceEditorPage() {
                 <Title order={2} mb="md">Billed to</Title>
                 <Select
                   label="Client"
+                  withAsterisk
                   placeholder="Search your clients"
                   data={(clients.data ?? []).map((c) => ({ value: String(c.id), label: c.name }))}
                   searchable
@@ -376,6 +377,7 @@ export function InvoiceEditorPage() {
                 <SimpleGrid cols={2} mt="md">
                   <Select
                     label="Place of supply"
+                    withAsterisk
                     data={placeOfSupplyOptions}
                     searchable
                     {...form.getInputProps('place_of_supply')}
@@ -404,7 +406,7 @@ export function InvoiceEditorPage() {
                       form.setFieldValue('number', e.currentTarget.value);
                     }}
                   />
-                  <DateInput label="Invoice date" valueFormat="MMM DD, YYYY" {...form.getInputProps('issue_date')} />
+                  <DateInput label="Invoice date" withAsterisk valueFormat="MMM DD, YYYY" {...form.getInputProps('issue_date')} />
                   <DateInput label="Due date" valueFormat="MMM DD, YYYY" clearable {...form.getInputProps('due_date')} />
                   <div />
                   <TextInput label="PO number" {...form.getInputProps('po_number')} />
@@ -423,19 +425,20 @@ export function InvoiceEditorPage() {
                   {v.items.map((it, i) => (
                     <div key={it.key} className="sx-item-card">
                       <Group gap="xs" align="flex-start" wrap="nowrap">
-                        <Text size="sm" c="dimmed" mt={8} w={18}>
+                        <Text size="sm" c="dimmed" mt={31} w={18}>
                           {i + 1}.
                         </Text>
                         <TextInput
                           style={{ flex: 1 }}
+                          label="Item name"
+                          withAsterisk
                           placeholder="Item or service"
-                          aria-label={`Item ${i + 1} name`}
                           {...form.getInputProps(`items.${i}.name`)}
                         />
                         <ActionIcon
                           variant="subtle"
                           color="gray"
-                          mt={4}
+                          mt={27}
                           disabled={v.items.length === 1}
                           onClick={() => form.removeListItem('items', i)}
                           aria-label={`Remove item ${i + 1}`}
@@ -457,7 +460,7 @@ export function InvoiceEditorPage() {
                         <TextInput label="HSN/SAC" size="xs" {...form.getInputProps(`items.${i}.hsn_sac`)} />
                         <NumberInput label="Qty" size="xs" min={0} decimalScale={3} hideControls {...form.getInputProps(`items.${i}.quantity`)} />
                         <Autocomplete label="Unit" size="xs" data={UNITS} {...form.getInputProps(`items.${i}.unit`)} />
-                        <NumberInput label="Rate" size="xs" min={0} decimalScale={2} thousandSeparator="," hideControls {...form.getInputProps(`items.${i}.rate`)} />
+                        <NumberInput label="Rate" withAsterisk size="xs" min={0} decimalScale={2} thousandSeparator="," hideControls {...form.getInputProps(`items.${i}.rate`)} />
                         <Select label="GST %" size="xs" data={GST_RATES} disabled={kind === 'export'} {...form.getInputProps(`items.${i}.gst_rate`)} />
                       </SimpleGrid>
                       <Text size="xs" c="dimmed" ta="right" mt={6} className="num">

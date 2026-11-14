@@ -43,6 +43,37 @@ body {
   transition: background-color 120ms ease, color 120ms ease;
 }
 
+.sx-nav[data-rail] .sx-nav-link {
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.sx-logo-link {
+  display: block;
+  margin: 8px 6px 28px;
+  border-radius: 6px;
+}
+
+.sx-logo {
+  width: 150px;
+  display: block;
+}
+
+.sx-logo-mark {
+  height: 40px;
+  display: block;
+  margin: 0 auto;
+}
+
+.sx-nav[data-rail] .sx-logo-link {
+  margin: 8px 0 28px;
+}
+
+.sx-logo-link:focus-visible {
+  outline: 2px solid #8fb0f0;
+  outline-offset: 2px;
+}
+
 .sx-nav-link:hover {
   background: rgba(255, 255, 255, 0.06);
   color: #fff;
@@ -150,245 +181,271 @@ body {
 }
 
 /* ---------------------------------------------------------------- the invoice sheet */
+/* Every size here is in points, measured from the reference Refrens PDF (US Legal, 612 x 1008pt). */
 
 .doc {
-  width: 794px; /* A4 at 96dpi */
-  min-height: 1123px;
+  --doc-purple: #6539c0;
+  --doc-tint: #efeaf8;
+  --doc-ink: #1d1d1d;
+  width: 612pt;
+  min-height: 1008pt;
+  padding: 10.5pt;
   background: #fff;
-  color: #1a1f36;
-  padding: 52px 56px 44px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  box-shadow: 0 1px 2px rgba(27, 37, 80, 0.08), 0 8px 28px rgba(27, 37, 80, 0.08);
-  display: flex;
-  flex-direction: column;
+  color: var(--doc-ink);
+  font-family: 'Open Sans', 'Inter', sans-serif;
+  font-size: 9.45pt;
+  line-height: 14.12pt;
+  text-align: left;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
-.doc * {
-  font-variant-numeric: tabular-nums;
+.doc-card {
+  position: relative;
+  background: #fff;
+  padding: 27.2pt 28.5pt 29.6pt;
+  box-shadow: 0 0 2.5pt rgba(0, 0, 0, 0.09);
 }
 
-.doc-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 32px;
-  padding-bottom: 20px;
-  border-bottom: 2px solid var(--sx-night);
+:where(.doc) :where(h1, h2, p, dl, dd) {
+  margin: 0;
 }
 
-.doc-brand img {
-  max-height: 64px;
-  max-width: 220px;
-  object-fit: contain;
-}
-
-.doc-brand-name {
-  font-size: 20px;
+.doc-b,
+.doc-meta dd,
+.doc-items th,
+.doc-bank dt,
+.doc-grand {
   font-weight: 600;
-  color: var(--sx-night);
+  font-stretch: 97.5%; /* the reference's semibold is a little narrower than Open Sans's default width */
+}
+
+.doc-muted {
+  color: #9aa1b9;
+}
+
+.doc-cur {
+  font-family: 'Inter', 'Open Sans', sans-serif;
 }
 
 .doc-title {
-  text-align: right;
+  font-size: 21.6pt;
+  line-height: 29.4pt;
+  font-weight: 400;
+  color: var(--doc-purple);
 }
 
-.doc-title h1 {
-  margin: 0 0 8px;
-  font-size: 26px;
-  font-weight: 600;
-  color: var(--sx-night);
-  letter-spacing: -0.01em;
+.doc-logo {
+  position: absolute;
+  top: 28.5pt;
+  right: 28.5pt;
+  max-width: 150pt;
+  max-height: 70pt;
+  object-fit: contain;
 }
 
 .doc-meta {
   display: grid;
-  grid-template-columns: auto auto;
-  gap: 2px 16px;
-  justify-content: end;
-  text-align: left;
+  grid-template-columns: 65.46pt auto;
+  justify-content: start;
+  margin-left: 1.08pt;
+  row-gap: 8.93pt;
+  margin-top: 9.36pt;
+  line-height: 12.87pt;
 }
 
 .doc-meta dt {
-  color: #6b7390;
+  color: rgba(0, 0, 0, 0.5);
 }
 
 .doc-meta dd {
-  margin: 0;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .doc-parties {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 32px;
-  padding: 22px 0 18px;
+  column-gap: 6.75pt;
+  margin-top: 19.67pt;
 }
 
-.doc-label {
-  font-size: 11.5px;
-  color: #6b7390;
-  margin-bottom: 4px;
+.doc-box {
+  background: var(--doc-tint);
+  border-radius: 4.05pt;
 }
 
-.doc-party-name {
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--sx-night);
+.doc-party {
+  padding: 10.35pt 10pt 10.9pt;
+}
+
+.doc-h2 {
+  font-size: 14.17pt;
+  line-height: 19.3pt;
+  font-weight: 400;
+  color: var(--doc-purple);
+  margin-bottom: 0.86pt;
+}
+
+.doc-h3 {
+  font-size: 11.06pt;
+  line-height: 15.06pt;
+  font-weight: 400;
+  color: var(--doc-purple);
 }
 
 .doc-supply {
-  display: flex;
-  gap: 32px;
-  padding: 8px 0 14px;
-  color: #3d4462;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 6.75pt;
+  margin-top: 19.18pt;
+  line-height: 12.87pt;
+  text-align: center;
 }
 
-.doc-supply b {
-  font-weight: 500;
-  color: #1a1f36;
+.doc-items-wrap {
+  margin: 7.8pt -0.72pt 0 -0.68pt;
+  padding: 0.7pt;
+  background: var(--doc-tint);
+  border-radius: 4.73pt;
+  overflow: hidden;
 }
 
 .doc-items {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.doc-items th,
+.doc-items td {
+  padding: 4.6pt 5.4pt 6.6pt;
+  line-height: 13.5pt;
+  text-align: center;
+  vertical-align: top;
+  overflow-wrap: anywhere;
 }
 
 .doc-items th {
-  font-weight: 500;
-  font-size: 11.5px;
-  color: var(--sx-night);
+  padding: 5.3pt 5.4pt 7.4pt;
+  background: var(--doc-purple);
+  box-shadow: 1px 0 0 var(--doc-purple); /* hides sub-pixel seams between scaled cells */
+  color: #fff;
+  font-weight: 600;
+}
+
+.doc-items th:first-child {
+  border-top-left-radius: 4pt;
+}
+
+.doc-items th:last-child {
+  border-top-right-radius: 4pt;
+}
+
+.doc-items .l {
   text-align: left;
-  padding: 8px 6px;
-  border-top: 1px solid var(--sx-night);
-  border-bottom: 1px solid var(--sx-night);
-  background: #f3f5fa;
 }
 
-.doc-items td {
-  padding: 10px 6px;
-  border-bottom: 1px solid #e3e7ef;
-  vertical-align: top;
+.doc-small {
+  font-size: 7.56pt;
 }
 
-.doc-items .r {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.doc-items .item-sub {
-  color: #6b7390;
-  font-size: 11px;
-}
-
-.doc-items .item-desc {
-  color: #3d4462;
-  font-size: 11.5px;
+.doc-desc {
+  line-height: 11pt;
   white-space: pre-line;
-  margin-top: 2px;
+}
+
+.doc-amt {
+  white-space: nowrap;
 }
 
 .doc-lower {
   display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: 36px;
-  padding-top: 18px;
-}
-
-.doc-totals {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.doc-totals td {
-  padding: 4px 0;
-}
-
-.doc-totals td:last-child {
-  text-align: right;
-}
-
-.doc-totals .grand td {
-  border-top: 2px solid var(--sx-night);
-  padding-top: 10px;
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--sx-night);
-}
-
-.doc-words {
-  margin-top: 6px;
-  font-size: 11.5px;
-  color: #3d4462;
+  grid-template-columns: 312pt 195.7pt;
+  column-gap: 24.8pt;
+  align-items: start;
+  margin-top: 12.83pt;
 }
 
 .doc-bank {
+  padding: 5.43pt 13.3pt 23.5pt 14pt;
+}
+
+.doc-bank .doc-h3 {
+  margin: 0 0 -1.48pt -0.7pt;
+}
+
+.doc-bank dl {
   display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 3px 12px;
+  grid-template-columns: 141.7pt 1fr;
+  margin-left: 0.7pt;
+  line-height: 17.6pt;
 }
 
 .doc-bank dt {
-  color: #6b7390;
+  font-weight: 600;
 }
 
-.doc-bank dd {
-  margin: 0;
+.doc-totals,
+.doc-grand {
+  display: grid;
+  grid-template-columns: 89.2pt 105.7pt;
+  column-gap: 0.8pt;
+}
+
+.doc-totals {
+  margin-top: -6.95pt;
+  line-height: 25.9pt;
+}
+
+.doc-totals .r,
+.doc-grand .r {
+  text-align: right;
+  padding-right: 10.6pt;
+}
+
+.doc-grand {
+  margin-top: 11.68pt;
+  font-size: 13.5pt;
+  line-height: 18.4pt;
+  font-weight: 600;
+}
+
+.doc-grand > div {
+  border-top: 0.75pt solid #000;
+  border-bottom: 0.75pt solid #000;
+  padding-top: 2.8pt;
+  padding-bottom: 2.5pt;
 }
 
 .doc-sign {
-  margin-top: 28px;
+  margin-top: 8.22pt;
   text-align: center;
+  line-height: 12.87pt;
 }
 
-.doc-sign img {
-  max-height: 96px;
-  max-width: 200px;
+.doc-sign img,
+.doc-sign-space {
+  display: block;
+  width: 108pt;
+  height: 81pt;
+  margin: 0 auto 10.9pt;
   object-fit: contain;
 }
 
-.doc-sign-line {
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px solid #c9cfdc;
-  font-size: 11.5px;
-  color: #3d4462;
+.doc-note {
+  margin-top: 13.88pt;
 }
 
-.doc-section {
-  margin-top: 22px;
-}
-
-.doc-section p {
-  margin: 0;
+.doc-note p {
+  margin-top: 2.4pt;
+  color: #222;
   white-space: pre-line;
-}
-
-.doc-foot {
-  margin-top: auto;
-  padding-top: 18px;
-  border-top: 1px solid #e3e7ef;
-  color: #6b7390;
-  font-size: 11px;
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.doc-stamp {
-  display: inline-block;
-  padding: 2px 10px;
-  border: 1.5px solid currentColor;
-  border-radius: 4px;
-  font-weight: 600;
-  font-size: 12px;
-  margin-top: 6px;
 }
 
 /* ---------------------------------------------------------------- print */
 
 @page {
-  size: A4;
+  size: 612pt 1008pt;
   margin: 0;
 }
 
@@ -404,11 +461,8 @@ body {
     padding: 0 !important;
     margin: 0 !important;
   }
-  .doc {
-    box-shadow: none;
-    width: 210mm;
-    min-height: 297mm;
-    padding: 14mm 14mm 12mm;
+  .print-root > div:not(.no-print) {
+    display: block !important;
   }
 }
 

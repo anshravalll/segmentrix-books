@@ -52,13 +52,13 @@ Running `seed.py` twice is safe: existing clients and numbers are skipped. To lo
 - Archive or restore; a client with invoices can't be deleted
 
 **Invoices**
-- Live editor: the A4 invoice updates beside the form as you type, and that same sheet is what prints
+- Live editor: the invoice sheet updates beside the form as you type, and that same sheet is what prints
 - Numbering `PREFIX/YY-YY/00001` per financial year (April to March), separate series for proforma (`PI`); numbers can be overridden and are unique
 - GST from the place of supply: same state as you gives CGST + SGST, another state gives IGST, outside India is an export with no GST
 - Amount in words (Indian lakh/crore), bank details, signature/stamp, notes (task list), terms
 - Payments with TDS, part-paid / paid / overdue status, collection bar (collected, due, overdue)
 - Proforma invoice to invoice conversion, duplicate, cancel (keeps the number), delete to a Deleted tab and restore
-- Print or save as PDF from the browser (`/invoices/:id/print`)
+- Print or save as PDF from the browser (`/invoices/:id/print`): a US Legal page laid out like the Refrens invoice (Open Sans, purple #6539C0), with every size measured from it
 
 Each invoice stores a snapshot of the client and business details as they were when saved, so later edits to a client don't rewrite old invoices.
 

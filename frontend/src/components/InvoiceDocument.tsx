@@ -1,6 +1,12 @@
 import type { Business, ClientInput, DocType, Invoice, InvoiceStatus } from '../api';
-import { fmtDate, inWords, money } from '../lib/format';
+import { fmtDate } from '../lib/format';
 import { OTHER_COUNTRY, stateName } from '../lib/states';
+
+/*
+ * The printed invoice. Its layout, colours, type sizes and spacing follow the reference
+ * Refrens PDF (US Legal page, Open Sans, purple #6539C0); every size in styles.css under
+ * "the invoice sheet" is in points measured from that file.
+ */
 
 export interface DocLine {
   name: string;
@@ -51,233 +57,242 @@ export function docFromInvoice(inv: Invoice): DocView {
 
 type PartyLike = Partial<Omit<ClientInput & Business, 'default_due_days'>>;
 
-function addressLines(a: PartyLike) {
-  const region = [a.city, a.state || (a.state_code ? stateName(a.state_code) : '')]
-    .filter(Boolean)
-    .join(', ');
-  const tail = [region, a.country].filter(Boolean).join(', ');
-  return [a.street, tail ? `${tail}${a.pincode ? ` - ${a.pincode}` : ''}` : a.pincode].filter(Boolean);
+const SYMBOLS: Record<string, string> = { INR: '₹', USD: '$', EUR: '€', GBP: '£', AED: 'AED ' };
+
+/** Amount with its currency sign; whole rates print without paise, like the reference. */
+function Amount({ value, currency, whole }: { value: number; currency: string; whole?: boolean }) {
+  const v = Number(value) || 0;
+  const decimals = whole && Number.isInteger(v) ? 0 : 2;
+  const n = new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: 2,
+  }).format(Math.abs(v));
+  return (
+    <span className="doc-amt">
+      {v < 0 && '−'}
+      <span className="doc-cur">{SYMBOLS[currency] ?? `${currency} `}</span>
+      {n}
+    </span>
+  );
 }
 
-function Party({ label, p, showContact }: { label: string; p: PartyLike; showContact?: boolean }) {
-  const email = showContact === undefined ? p.email : p.show_email_on_invoice ? p.email : '';
-  const phone = showContact === undefined ? p.phone : p.show_phone_on_invoice ? p.phone : '';
+function addressLines(a: PartyLike) {
+  const lines: string[] = [];
+  if (a.street) lines.push(...a.street.split('\n').filter(Boolean).map((l) => `${l.replace(/,\s*$/, '')},`));
+  if (a.city) lines.push(`${a.city},`);
+  const state = a.state || (a.state_code ? stateName(a.state_code) : '');
+  const region = [state, a.country].filter(Boolean).join(', ');
+  if (region || a.pincode) lines.push([region, a.pincode].filter(Boolean).join(' - '));
+  return lines;
+}
+
+function Party({ title, p, client }: { title: string; p: PartyLike; client?: boolean }) {
   return (
-    <div>
-      <div className="doc-label">{label}</div>
-      <div className="doc-party-name">{p.name || <span style={{ color: '#9aa1b9' }}>Choose a client</span>}</div>
+    <div className="doc-box doc-party">
+      <h2 className="doc-h2">{title}</h2>
+      <div className="doc-b">{p.name || <span className="doc-muted">Choose a client</span>}</div>
       {addressLines(p).map((l, i) => (
-        <div key={i} style={{ whiteSpace: 'pre-line' }}>{l}</div>
+        <div key={i}>{l}</div>
       ))}
       {p.gstin && (
         <div>
-          GSTIN <b style={{ fontWeight: 500 }}>{p.gstin}</b>
+          <span className="doc-b">GSTIN:</span> {p.gstin}
         </div>
       )}
       {p.pan && (
         <div>
-          PAN <b style={{ fontWeight: 500 }}>{p.pan}</b>
+          <span className="doc-b">PAN:</span> {p.pan}
         </div>
       )}
-      {email && <div>{email}</div>}
-      {phone && <div>{phone}</div>}
+      {client && p.show_email_on_invoice && p.email && (
+        <div>
+          <span className="doc-b">Email:</span> {p.email}
+        </div>
+      )}
+      {client && p.show_phone_on_invoice && p.phone && (
+        <div>
+          <span className="doc-b">Phone:</span> {p.phone}
+        </div>
+      )}
     </div>
   );
 }
 
-const uniformRate = (items: DocLine[]) => {
-  const rates = new Set(items.map((i) => Number(i.gst_rate)));
-  return rates.size === 1 ? [...rates][0] : null;
-};
+/** Notes print under their own heading: the first line when there are several (e.g. "Task List"). */
+function splitNotes(notes: string) {
+  const lines = notes.trim().split('\n');
+  if (lines.length > 1 && lines[0].trim().length <= 60) {
+    return { heading: lines[0].trim(), body: lines.slice(1).join('\n').trim() };
+  }
+  return { heading: 'Notes', body: notes.trim() };
+}
 
 export function InvoiceDocument({ doc }: { doc: DocView }) {
   const b = doc.business;
   const c = doc.client;
   const cur = doc.currency;
-  const rate = uniformRate(doc.items);
   const taxed = doc.supply_type !== 'export';
-  const title = doc.doc_type === 'proforma' ? 'Proforma invoice' : taxed && b.gstin ? 'Tax invoice' : 'Invoice';
-  const showBank = doc.show_bank_details && (b.bank_account_number || b.upi_id);
-  const pct = (r: number | null, half = false) => (r === null ? '' : ` ${half ? r / 2 : r}%`);
+  const proforma = doc.doc_type === 'proforma';
+  const title = proforma ? 'Proforma Invoice' : 'Invoice';
+  const showBank = doc.show_bank_details && !!(b.bank_account_number || b.upi_id);
+  const notes = doc.notes.trim() ? splitNotes(doc.notes) : null;
+  const place =
+    doc.place_of_supply === OTHER_COUNTRY
+      ? 'Outside India (96)'
+      : doc.place_of_supply
+        ? `${stateName(doc.place_of_supply)} (${doc.place_of_supply})`
+        : '-';
 
   return (
-    <article className="doc" aria-label={`${title} ${doc.number}`}>
-      <header className="doc-head">
-        <div className="doc-brand">
-          {b.logo ? <img src={b.logo} alt={b.name} /> : <div className="doc-brand-name">{b.name || 'Your business'}</div>}
+    <div className="doc">
+      <article className="doc-card" aria-label={`${title} ${doc.number}`}>
+        <header className="doc-head">
+          <div>
+            <h1 className="doc-title">{title}</h1>
+            <dl className="doc-meta">
+              <dt>{proforma ? 'Proforma Invoice No' : 'Invoice No'}</dt>
+              <dd>{doc.number || '-'}</dd>
+              <dt>{proforma ? 'Proforma Invoice Date' : 'Invoice Date'}</dt>
+              <dd>{fmtDate(doc.issue_date)}</dd>
+              {doc.due_date && (
+                <>
+                  <dt>Due Date</dt>
+                  <dd>{fmtDate(doc.due_date)}</dd>
+                </>
+              )}
+              <dt>PO No.</dt>
+              <dd>{doc.po_number || '-'}</dd>
+              <dt>PO Date</dt>
+              <dd>{doc.po_date ? fmtDate(doc.po_date) : '-'}</dd>
+            </dl>
+          </div>
+          {b.logo && <img className="doc-logo" src={b.logo} alt={b.name} />}
+        </header>
+
+        <section className="doc-parties">
+          <Party title="Billed By" p={b} />
+          <Party title="Billed To" p={c} client />
+        </section>
+
+        <div className="doc-supply">
+          <div>
+            <span className="doc-b">Country of Supply:</span> {c.country || 'India'}
+          </div>
+          <div>
+            <span className="doc-b">Place of Supply:</span> {place}
+          </div>
         </div>
-        <div className="doc-title">
-          <h1>{title}</h1>
-          <dl className="doc-meta">
-            <dt>Number</dt>
-            <dd>{doc.number || '—'}</dd>
-            <dt>Date</dt>
-            <dd>{fmtDate(doc.issue_date)}</dd>
-            {doc.due_date && (
-              <>
-                <dt>Due date</dt>
-                <dd>{fmtDate(doc.due_date)}</dd>
-              </>
-            )}
-            {doc.po_number && (
-              <>
-                <dt>PO number</dt>
-                <dd>{doc.po_number}</dd>
-              </>
-            )}
-            {doc.po_date && (
-              <>
-                <dt>PO date</dt>
-                <dd>{fmtDate(doc.po_date)}</dd>
-              </>
-            )}
-          </dl>
-          {doc.status === 'paid' && <span className="doc-stamp" style={{ color: '#18794e' }}>Paid</span>}
-          {doc.status === 'cancelled' && <span className="doc-stamp" style={{ color: '#b42318' }}>Cancelled</span>}
-        </div>
-      </header>
 
-      <section className="doc-parties">
-        <Party label="Billed by" p={b} />
-        <Party label="Billed to" p={c} showContact />
-      </section>
-
-      <div className="doc-supply">
-        <span>
-          Country of supply <b>{c.country || 'India'}</b>
-        </span>
-        <span>
-          Place of supply{' '}
-          <b>
-            {doc.place_of_supply === OTHER_COUNTRY
-              ? 'Outside India'
-              : doc.place_of_supply
-                ? `${stateName(doc.place_of_supply)} (${doc.place_of_supply})`
-                : '-'}
-          </b>
-        </span>
-      </div>
-
-      <table className="doc-items">
-        <thead>
-          <tr>
-            <th style={{ width: 28 }}>#</th>
-            <th>Item</th>
-            <th className="r">Qty</th>
-            <th className="r">Rate</th>
-            <th className="r">Amount</th>
-            {taxed && <th className="r">GST</th>}
-            <th className="r">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {doc.items.map((it, i) => (
-            <tr key={i}>
-              <td>{i + 1}.</td>
-              <td>
-                <div style={{ fontWeight: 500 }}>{it.name || <span style={{ color: '#9aa1b9' }}>Item name</span>}</div>
-                {it.hsn_sac && <div className="item-sub">HSN/SAC {it.hsn_sac}</div>}
-                {it.description && <div className="item-desc">{it.description}</div>}
-              </td>
-              <td className="r">
-                {Number(it.quantity).toLocaleString('en-IN')} {it.unit}
-              </td>
-              <td className="r">{money(Number(it.rate), cur)}</td>
-              <td className="r">{money(it.amount, cur)}</td>
-              {taxed && <td className="r">{Number(it.gst_rate)}%</td>}
-              <td className="r">{money(it.total, cur)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <section className="doc-lower">
-        <div>
-          {showBank && (
-            <>
-              <div className="doc-label">Bank details</div>
-              <dl className="doc-bank">
-                {b.bank_account_name && (<><dt>Account name</dt><dd>{b.bank_account_name}</dd></>)}
-                {b.bank_account_number && (<><dt>Account number</dt><dd>{b.bank_account_number}</dd></>)}
-                {b.bank_ifsc && (<><dt>IFSC</dt><dd>{b.bank_ifsc}</dd></>)}
-                {b.bank_account_type && b.bank_account_number && (<><dt>Account type</dt><dd>{b.bank_account_type}</dd></>)}
-                {b.bank_name && (<><dt>Bank</dt><dd>{b.bank_name}</dd></>)}
-                {b.upi_id && (<><dt>UPI</dt><dd>{b.upi_id}</dd></>)}
-              </dl>
-            </>
-          )}
-        </div>
-        <div>
-          <table className="doc-totals">
-            <tbody>
+        <div className="doc-items-wrap">
+          <table className="doc-items">
+            <colgroup>
+              <col style={{ width: '20.2pt' }} />
+              <col />
+              <col style={{ width: '54pt' }} />
+              <col style={{ width: '32.2pt' }} />
+              <col style={{ width: '59.2pt' }} />
+              <col style={{ width: '73.6pt' }} />
+              {taxed && <col style={{ width: '33pt' }} />}
+              <col style={{ width: '73.4pt' }} />
+            </colgroup>
+            <thead>
               <tr>
-                <td>Amount</td>
-                <td>{money(doc.subtotal, cur)}</td>
+                <th />
+                <th className="l">Item</th>
+                <th>Quantity</th>
+                <th>Unit</th>
+                <th>Rate</th>
+                <th>Amount</th>
+                {taxed && <th>GST %</th>}
+                <th>Total</th>
               </tr>
+            </thead>
+            <tbody>
+              {doc.items.map((it, i) => (
+                <tr key={i}>
+                  <td className="l">{i + 1}.</td>
+                  <td className="l">
+                    {it.name || <span className="doc-muted">Item name</span>}
+                    {it.hsn_sac && <span className="doc-small"> (HSN/SAC: {it.hsn_sac})</span>}
+                    {it.description && <div className="doc-small doc-desc">{it.description}</div>}
+                  </td>
+                  <td>{Number(it.quantity).toLocaleString('en-IN')}</td>
+                  <td>{it.unit}</td>
+                  <td>
+                    <Amount value={it.rate} currency={cur} whole />
+                  </td>
+                  <td>
+                    <Amount value={it.amount} currency={cur} />
+                  </td>
+                  {taxed && <td>{Number(it.gst_rate)}%</td>}
+                  <td>
+                    <Amount value={it.total} currency={cur} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <section className="doc-lower">
+          <div>
+            {showBank && (
+              <div className="doc-box doc-bank">
+                <h2 className="doc-h3">Bank Details</h2>
+                <dl>
+                  {b.bank_account_name && (<><dt>Account Name</dt><dd>{b.bank_account_name}</dd></>)}
+                  {b.bank_account_number && (<><dt>Account Number</dt><dd>{b.bank_account_number}</dd></>)}
+                  {b.bank_ifsc && (<><dt>IFSC</dt><dd>{b.bank_ifsc}</dd></>)}
+                  {b.bank_account_type && b.bank_account_number && (<><dt>Account Type</dt><dd>{b.bank_account_type}</dd></>)}
+                  {b.bank_name && (<><dt>Bank</dt><dd>{b.bank_name}</dd></>)}
+                  {b.upi_id && (<><dt>UPI</dt><dd>{b.upi_id}</dd></>)}
+                </dl>
+              </div>
+            )}
+          </div>
+          <div>
+            <div className="doc-totals">
+              <div>Amount</div>
+              <div className="r"><Amount value={doc.subtotal} currency={cur} /></div>
               {doc.supply_type === 'intra' && (
                 <>
-                  <tr>
-                    <td>CGST{pct(rate, true)}</td>
-                    <td>{money(doc.cgst, cur)}</td>
-                  </tr>
-                  <tr>
-                    <td>SGST{pct(rate, true)}</td>
-                    <td>{money(doc.sgst, cur)}</td>
-                  </tr>
+                  <div>CGST</div>
+                  <div className="r"><Amount value={doc.cgst} currency={cur} /></div>
+                  <div>SGST</div>
+                  <div className="r"><Amount value={doc.sgst} currency={cur} /></div>
                 </>
               )}
               {doc.supply_type === 'inter' && (
-                <tr>
-                  <td>IGST{pct(rate)}</td>
-                  <td>{money(doc.igst, cur)}</td>
-                </tr>
-              )}
-              <tr className="grand">
-                <td>Total ({cur})</td>
-                <td>{money(doc.total, cur)}</td>
-              </tr>
-              {!!doc.paid && doc.doc_type === 'invoice' && (
                 <>
-                  <tr>
-                    <td>Received</td>
-                    <td>{money(doc.paid, cur)}</td>
-                  </tr>
-                  <tr>
-                    <td style={{ fontWeight: 600 }}>Balance due</td>
-                    <td style={{ fontWeight: 600 }}>{money(doc.balance ?? 0, cur)}</td>
-                  </tr>
+                  <div>IGST</div>
+                  <div className="r"><Amount value={doc.igst} currency={cur} /></div>
                 </>
               )}
-            </tbody>
-          </table>
-          <div className="doc-words">{inWords(doc.total, cur)}</div>
-          {doc.supply_type === 'export' && (
-            <div className="doc-words">Supply meant for export under LUT without payment of IGST.</div>
-          )}
-          <div className="doc-sign">
-            {b.signature ? <img src={b.signature} alt="Signature" /> : <div style={{ height: 56 }} />}
-            <div className="doc-sign-line">{b.signature_label || 'Authorised Signatory'}</div>
+            </div>
+            <div className="doc-grand">
+              <div>Total ({cur})</div>
+              <div className="r"><Amount value={doc.total} currency={cur} /></div>
+            </div>
+            <div className="doc-sign">
+              {b.signature ? <img src={b.signature} alt="Signature" /> : <div className="doc-sign-space" />}
+              <div>{b.signature_label || 'Authorised Signatory'}</div>
+            </div>
           </div>
-        </div>
-      </section>
-
-      {doc.notes && (
-        <section className="doc-section">
-          <div className="doc-label">Notes</div>
-          <p>{doc.notes}</p>
         </section>
-      )}
-      {doc.terms && (
-        <section className="doc-section">
-          <div className="doc-label">Terms and conditions</div>
-          <p>{doc.terms}</p>
-        </section>
-      )}
 
-      <footer className="doc-foot">
-        <span>{b.name}</span>
-        <span>{[b.email, b.phone, b.website].filter(Boolean).join('   ')}</span>
-      </footer>
-    </article>
+        {notes && (
+          <section className="doc-note">
+            <h2 className="doc-h3">{notes.heading}</h2>
+            <p>{notes.body}</p>
+          </section>
+        )}
+        {doc.terms.trim() && (
+          <section className="doc-note">
+            <h2 className="doc-h3">Terms and Conditions</h2>
+            <p>{doc.terms.trim()}</p>
+          </section>
+        )}
+      </article>
+    </div>
   );
 }

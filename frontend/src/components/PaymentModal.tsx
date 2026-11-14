@@ -80,6 +80,7 @@ export function PaymentModal({ invoice, onClose }: { invoice: InvoiceRow | null;
             <Group grow align="flex-start">
               <NumberInput
                 label="Amount received"
+                withAsterisk
                 thousandSeparator=","
                 decimalScale={2}
                 min={0}
@@ -96,7 +97,7 @@ export function PaymentModal({ invoice, onClose }: { invoice: InvoiceRow | null;
               />
             </Group>
             <Group grow align="flex-start">
-              <DateInput label="Received on" valueFormat="MMM DD, YYYY" {...form.getInputProps('paid_on')} />
+              <DateInput label="Received on" withAsterisk valueFormat="MMM DD, YYYY" {...form.getInputProps('paid_on')} />
               <Select label="Method" data={METHODS} {...form.getInputProps('method')} />
             </Group>
             <TextInput label="Reference" placeholder="UTR, cheque number" {...form.getInputProps('reference')} />
