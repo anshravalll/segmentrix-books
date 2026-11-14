@@ -207,11 +207,109 @@ body {
   align-items: start;
 }
 
-.sx-savebar {
+/* ---------------------------------------------------------------- form header bar */
+
+/* Title and actions of a form page. Sits at the top of the page; once you scroll it pins to the
+   top of the window (under the phone top bar) as a solid strip with a hairline, not a card. */
+.sx-formbar {
   position: sticky;
-  bottom: 12px;
-  z-index: 5;
-  box-shadow: 0 4px 18px rgba(27, 37, 80, 0.12);
+  top: var(--app-shell-header-offset, 0px);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: -28px -32px 24px;
+  padding: 24px 32px 16px;
+  background: var(--sx-desk);
+  border-bottom: 1px solid transparent;
+  transition: border-color 120ms ease, padding 120ms ease;
+}
+
+.sx-page-form > .sx-formbar {
+  max-width: none;
+}
+
+.sx-formbar[data-stuck] {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-bottom-color: var(--sx-rule);
+  background: rgba(238, 241, 246, 0.94);
+  backdrop-filter: saturate(1.4) blur(6px);
+}
+
+.sx-formbar-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: font-size 120ms ease;
+}
+
+.sx-formbar[data-stuck] .sx-formbar-title {
+  font-size: 1.25rem;
+}
+
+.sx-unsaved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+@media (max-width: 48em) {
+  .sx-formbar {
+    margin: -20px -16px 16px;
+    padding: 16px 16px 12px;
+  }
+  .sx-formbar[data-stuck] {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
+
+/* Phones: the dot alone, the words are in its tooltip. */
+@media (max-width: 36em) {
+  .sx-unsaved-label {
+    display: none;
+  }
+}
+
+/* Short labels on phones: e.g. "Save" instead of "Save invoice". */
+.sx-show-xs {
+  display: none;
+}
+
+@media (max-width: 36em) {
+  .sx-hide-xs {
+    display: none;
+  }
+  .sx-show-xs {
+    display: inline;
+  }
+}
+
+/* ---------------------------------------------------------------- notes card */
+
+.sx-notes-heading input {
+  height: auto;
+  min-height: 0;
+  padding: 2px 0;
+  font-family: Rubik, system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--sx-night);
+  border-bottom: 1px dashed transparent;
+  border-radius: 0;
+}
+
+.sx-notes-heading input::placeholder {
+  color: var(--sx-night);
+  opacity: 1;
+}
+
+.sx-notes-heading input:hover,
+.sx-notes-heading input:focus {
+  border-bottom-color: #9aa6c4;
 }
 
 .sx-preview-bar {
@@ -475,11 +573,25 @@ body {
 }
 
 .doc-lower {
-  display: grid;
-  grid-template-columns: 312pt 195.7pt;
-  column-gap: 24.8pt;
-  align-items: start;
+  display: flow-root; /* contains the floats below */
   margin-top: 12.83pt;
+}
+
+.doc-bank,
+.doc-totals-spacer {
+  float: left;
+  width: 312pt;
+}
+
+.doc-totals-spacer {
+  visibility: hidden;
+  overflow: hidden;
+}
+
+.doc-lower-right {
+  float: right;
+  width: 195.7pt;
+  margin-right: 1.42pt;
 }
 
 .doc-bank {
@@ -565,14 +677,15 @@ body {
   overflow-wrap: anywhere;
 }
 
-.doc-lower-left,
-.doc-lower-right {
-  min-width: 0;
+/* Notes start under the left float: level with the signature image when there is no bank box,
+   just under the bank box when there is one. Their text wraps around the signature. */
+.doc-lower > .doc-note {
+  clear: left;
+  margin-top: 7.14pt;
 }
 
-/* Notes beside the totals (no bank details): top aligned with the "Amount" row. */
-.doc-lower-left > .doc-note {
-  margin-top: -2.2pt;
+.doc-lower > .doc-note[data-under-bank] {
+  margin-top: 13.88pt;
 }
 
 /* Long invoices run onto a second page without splitting a row, box or the totals. */

@@ -43,7 +43,7 @@ export interface DocView {
   total: number;
   notes_title?: string;
   notes: string;
-  terms: string;
+  terms?: string; // no longer printed; kept so older invoices still type-check
   show_bank_details: boolean;
   status?: InvoiceStatus;
   paid?: number;
@@ -141,21 +141,45 @@ export function InvoiceDocument({ doc }: { doc: DocView }) {
   const showBank = doc.show_bank_details && !!(b.bank_account_number || b.upi_id);
   const notes = doc.notes.trim()
     ? (
-        <section className="doc-note">
+        <section className="doc-note" data-under-bank={showBank || undefined}>
           <h2 className="doc-h3">{doc.notes_title?.trim() || 'Notes'}</h2>
           <p>{doc.notes.trim()}</p>
         </section>
       )
     : null;
-  // Without bank details the left half under the items is empty, so the notes sit there,
-  // beside the totals and signature, instead of under them.
-  const notesBeside = !showBank && !!notes;
   const place =
     doc.place_of_supply === OTHER_COUNTRY
       ? 'Outside India (96)'
       : doc.place_of_supply
         ? `${stateName(doc.place_of_supply)} (${doc.place_of_supply})`
         : '-';
+
+  const totals = (
+    <>
+      <div className="doc-totals">
+        <div>Amount</div>
+        <div className="r"><Amount value={doc.subtotal} currency={cur} /></div>
+        {doc.supply_type === 'intra' && (
+          <>
+            <div>CGST</div>
+            <div className="r"><Amount value={doc.cgst} currency={cur} /></div>
+            <div>SGST</div>
+            <div className="r"><Amount value={doc.sgst} currency={cur} /></div>
+          </>
+        )}
+        {doc.supply_type === 'inter' && (
+          <>
+            <div>IGST</div>
+            <div className="r"><Amount value={doc.igst} currency={cur} /></div>
+          </>
+        )}
+      </div>
+      <div className="doc-grand">
+        <div>Total ({cur})</div>
+        <div className="r"><Amount value={doc.total} currency={cur} /></div>
+      </div>
+    </>
+  );
 
   return (
     <div className="doc">
@@ -248,46 +272,35 @@ export function InvoiceDocument({ doc }: { doc: DocView }) {
           </table>
         </div>
 
+        {/*
+          Bank details (left) and totals (right), then the signature under the totals. The notes
+          start beside the signature (under the bank box when it is shown), wrap around it, and
+          use the full width once they are past it. Floats do this; a grid can't.
+        */}
         <section className="doc-lower">
-          <div className="doc-lower-left">
-            {notesBeside && notes}
-            {showBank && (
-              <div className="doc-box doc-bank">
-                <h2 className="doc-h3">Bank Details</h2>
-                <dl>
-                  {b.bank_account_name && (<><dt>Account Name</dt><dd>{b.bank_account_name}</dd></>)}
-                  {b.bank_account_number && (<><dt>Account Number</dt><dd>{b.bank_account_number}</dd></>)}
-                  {b.bank_ifsc && (<><dt>IFSC</dt><dd>{b.bank_ifsc}</dd></>)}
-                  {b.bank_account_type && b.bank_account_number && (<><dt>Account Type</dt><dd>{b.bank_account_type}</dd></>)}
-                  {b.bank_name && (<><dt>Bank</dt><dd>{b.bank_name}</dd></>)}
-                  {b.upi_id && (<><dt>UPI</dt><dd>{b.upi_id}</dd></>)}
-                </dl>
+          {showBank ? (
+            <div className="doc-box doc-bank">
+              <h2 className="doc-h3">Bank Details</h2>
+              <dl>
+                {b.bank_account_name && (<><dt>Account Name</dt><dd>{b.bank_account_name}</dd></>)}
+                {b.bank_account_number && (<><dt>Account Number</dt><dd>{b.bank_account_number}</dd></>)}
+                {b.bank_ifsc && (<><dt>IFSC</dt><dd>{b.bank_ifsc}</dd></>)}
+                {b.bank_account_type && b.bank_account_number && (<><dt>Account Type</dt><dd>{b.bank_account_type}</dd></>)}
+                {b.bank_name && (<><dt>Bank</dt><dd>{b.bank_name}</dd></>)}
+                {b.upi_id && (<><dt>UPI</dt><dd>{b.upi_id}</dd></>)}
+              </dl>
+            </div>
+          ) : (
+            notes && (
+              // Holds the left side down to where the totals end, so the notes start level with
+              // the signature. An invisible copy of the totals gives exactly their height.
+              <div className="doc-totals-spacer" aria-hidden>
+                {totals}
               </div>
-            )}
-          </div>
+            )
+          )}
           <div className="doc-lower-right">
-            <div className="doc-totals">
-              <div>Amount</div>
-              <div className="r"><Amount value={doc.subtotal} currency={cur} /></div>
-              {doc.supply_type === 'intra' && (
-                <>
-                  <div>CGST</div>
-                  <div className="r"><Amount value={doc.cgst} currency={cur} /></div>
-                  <div>SGST</div>
-                  <div className="r"><Amount value={doc.sgst} currency={cur} /></div>
-                </>
-              )}
-              {doc.supply_type === 'inter' && (
-                <>
-                  <div>IGST</div>
-                  <div className="r"><Amount value={doc.igst} currency={cur} /></div>
-                </>
-              )}
-            </div>
-            <div className="doc-grand">
-              <div>Total ({cur})</div>
-              <div className="r"><Amount value={doc.total} currency={cur} /></div>
-            </div>
+            {totals}
             <div className="doc-sign">
               {b.signature ? (
                 <SafeImg src={b.signature} alt="Signature" fallback={<div className="doc-sign-space" />} />
@@ -297,15 +310,8 @@ export function InvoiceDocument({ doc }: { doc: DocView }) {
               <div>{b.signature_label || 'Authorised Signatory'}</div>
             </div>
           </div>
+          {notes}
         </section>
-
-        {!notesBeside && notes}
-        {doc.terms.trim() && (
-          <section className="doc-note">
-            <h2 className="doc-h3">Terms and Conditions</h2>
-            <p>{doc.terms.trim()}</p>
-          </section>
-        )}
       </article>
     </div>
   );

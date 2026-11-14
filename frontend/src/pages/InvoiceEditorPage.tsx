@@ -2,8 +2,10 @@ import {
   ActionIcon,
   Anchor,
   Autocomplete,
+  Badge,
   Button,
   Checkbox,
+  Divider,
   Group,
   Loader,
   Modal,
@@ -16,20 +18,23 @@ import {
   Textarea,
   TextInput,
   Title,
+  Tooltip,
 } from '@mantine/core';
 import { DateInput } from '@mantine/dates';
 import { useForm } from '@mantine/form';
 import { useDisclosure, useHotkeys, useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
-import { IconArrowLeft, IconEye, IconPlus, IconTrash } from '@tabler/icons-react';
+import { IconArrowLeft, IconDeviceFloppy, IconEye, IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import { api, type Client, type ClientInput, type DocType, type InvoiceInput } from '../api';
+import { FormHeader } from '../components/FormHeader';
 import { type DocView } from '../components/InvoiceDocument';
 import { SheetPreview } from '../components/SheetPreview';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { fiscalYear, isoDate, money } from '../lib/format';
 import { computeTotals, supplyType } from '../lib/gst';
 import {
@@ -67,7 +72,6 @@ interface EditorForm {
   place_of_supply: string;
   notes_title: string;
   notes: string;
-  terms: string;
   show_bank_details: boolean;
   items: ItemForm[];
 }
@@ -175,7 +179,6 @@ export function InvoiceEditorPage() {
       place_of_supply: '',
       notes_title: '',
       notes: '',
-      terms: '',
       show_bank_details: true,
       items: [newItem()],
     },
@@ -207,7 +210,6 @@ export function InvoiceEditorPage() {
       place_of_supply: inv.place_of_supply,
       notes_title: inv.notes_title,
       notes: inv.notes,
-      terms: inv.terms,
       show_bank_details: inv.show_bank_details,
       items: inv.items.map((it) => ({
         key: `i${keySeq++}`,
@@ -229,8 +231,8 @@ export function InvoiceEditorPage() {
   useEffect(() => {
     const b = business.data;
     if (!b || editing) return;
-    form.setFieldValue('terms', b.default_terms);
     form.setFieldValue('notes', b.default_notes);
+    form.resetDirty(); // business defaults aren't changes the user made
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [business.data]);
 
@@ -289,9 +291,12 @@ export function InvoiceEditorPage() {
     total: totals.total,
     notes_title: v.notes_title,
     notes: v.notes,
-    terms: v.terms,
     show_bank_details: v.show_bank_details,
   };
+
+  const dirty = form.isDirty();
+  const allowLeave = useUnsavedGuard(dirty);
+  const notesHeading = useRef<HTMLInputElement>(null);
 
   const save = useMutation({
     mutationFn: (f: EditorForm) => {
@@ -307,7 +312,6 @@ export function InvoiceEditorPage() {
         place_of_supply: f.place_of_supply,
         notes_title: f.notes_title.trim(),
         notes: f.notes,
-        terms: f.terms,
         show_bank_details: f.show_bank_details,
         items: f.items.map((it) => ({
           name: it.name.trim(),
@@ -324,6 +328,7 @@ export function InvoiceEditorPage() {
     onSuccess: (inv) => {
       qc.invalidateQueries();
       notifications.show({ color: 'green', message: `${inv.number} saved` });
+      allowLeave();
       navigate(`/invoices/${inv.id}`);
     },
     onError: (e: Error) => notifications.show({ color: 'red', title: 'Not saved', message: e.message }),
@@ -338,31 +343,43 @@ export function InvoiceEditorPage() {
   }
 
   const docLabel = v.doc_type === 'proforma' ? 'proforma invoice' : 'invoice';
+  const backTo = editing ? `/invoices/${editing}` : '/invoices';
+  const unsaved = !editing || dirty;
+  // Saving can start from the header or the preview. If a field needs fixing, close the preview
+  // so the highlighted field is visible.
+  const submit = form.onSubmit(
+    (f) => save.mutate(f),
+    () => {
+      preview.close();
+      notifications.show({ color: 'red', message: 'Fix the highlighted fields, then save.' });
+    },
+  );
 
   return (
     <div className="sx-page">
-      <Group justify="space-between" mb="lg" wrap="wrap">
-        <Group gap="sm">
-          <ActionIcon variant="subtle" color="gray" component={Link} to={editing ? `/invoices/${editing}` : '/invoices'} aria-label="Back">
-            <IconArrowLeft size={20} />
-          </ActionIcon>
-          <Title order={1} c="night.8">
-            {editing ? `Edit ${existing.data?.number}` : `New ${docLabel}`}
-          </Title>
-        </Group>
-        {!editing && (
-          <SegmentedControl
-            value={v.doc_type}
-            onChange={(t) => form.setFieldValue('doc_type', t as DocType)}
-            data={[
-              { value: 'invoice', label: 'Invoice' },
-              { value: 'proforma', label: 'Proforma invoice' },
-            ]}
-          />
-        )}
-      </Group>
+      <FormHeader
+        title={editing ? `Edit ${existing.data?.number}` : `New ${docLabel}`}
+        backTo={backTo}
+        dirty={dirty}
+        actions={
+          <>
+            <Button variant="light" leftSection={<IconEye size={16} />} onClick={preview.open} title="Preview (Alt+P)" visibleFrom="sm">
+              Preview
+            </Button>
+            <ActionIcon variant="light" size="lg" onClick={preview.open} aria-label="Preview" hiddenFrom="sm">
+              <IconEye size={18} />
+            </ActionIcon>
+            <Button variant="default" component={Link} to={backTo} visibleFrom="sm">
+              Cancel
+            </Button>
+            <Button type="submit" form="invoice-form" loading={save.isPending}>
+              Save<span className="sx-hide-xs">&nbsp;{docLabel}</span>
+            </Button>
+          </>
+        }
+      />
 
-      <form onSubmit={form.onSubmit((f) => save.mutate(f))}>
+      <form id="invoice-form" onSubmit={submit}>
         <div className="sx-editor" data-docked={docked || undefined}>
           <div className="sx-editor-form">
             <Stack gap="lg">
@@ -407,6 +424,19 @@ export function InvoiceEditorPage() {
 
               <section className="sx-surface" style={{ padding: 20 }}>
                 <Title order={2} mb="md">Details</Title>
+                {!editing && (
+                  <SegmentedControl
+                    mb="md"
+                    fullWidth
+                    value={v.doc_type}
+                    onChange={(t) => form.setFieldValue('doc_type', t as DocType)}
+                    data={[
+                      { value: 'invoice', label: 'Invoice' },
+                      { value: 'proforma', label: 'Proforma invoice' },
+                    ]}
+                    aria-label="Document type"
+                  />
+                )}
                 <SimpleGrid cols={{ base: 1, xs: 2 }}>
                   <TextInput
                     label={v.doc_type === 'proforma' ? 'Proforma number' : 'Invoice number'}
@@ -427,8 +457,11 @@ export function InvoiceEditorPage() {
               <section className="sx-surface" style={{ padding: 20 }}>
                 <Group justify="space-between" mb="md">
                   <Title order={2}>Items</Title>
-                  <Text size="sm" c="dimmed" className="num">
-                    {money(totals.total, v.currency)}
+                  <Text size="sm" c="dimmed">
+                    Total{' '}
+                    <Text span fw={600} size="md" c="night.8" className="num">
+                      {money(totals.total, v.currency)}
+                    </Text>
                   </Text>
                 </Group>
                 <Stack gap="sm">
@@ -490,61 +523,50 @@ export function InvoiceEditorPage() {
                 </Button>
               </section>
 
-              <section className="sx-surface" style={{ padding: 20 }}>
-                <Title order={2} mb="md">Notes and terms</Title>
-                <Stack gap="sm">
+              {/* One block: the heading is the field itself (click it or the pencil to rename), the note below. */}
+              <section className="sx-surface" style={{ padding: 20 }} aria-label="Notes">
+                <Group gap={6} wrap="nowrap" align="center">
                   <TextInput
-                    label="Notes heading"
+                    ref={notesHeading}
+                    variant="unstyled"
+                    className="sx-notes-heading"
                     placeholder="Notes"
-                    description="Printed above your notes. Leave it blank to print “Notes”."
+                    aria-label="Notes heading"
                     maxLength={60}
+                    style={{ flex: 1 }}
                     {...form.getInputProps('notes_title')}
                   />
-                  <Textarea
-                    label="Notes"
-                    description="E.g. a task list or hours worked. Printed beside the totals when bank details are hidden, otherwise under them."
-                    autosize
-                    minRows={2}
-                    {...form.getInputProps('notes')}
-                  />
-                  <Textarea label="Terms and conditions" autosize minRows={2} {...form.getInputProps('terms')} />
-                  <Checkbox
-                    label="Show bank details on this invoice"
-                    {...form.getInputProps('show_bank_details', { type: 'checkbox' })}
-                  />
-                  {business.data && !business.data.bank_account_number && (
-                    <Text size="xs" c="dimmed">
-                      Add your bank account in <Anchor component={Link} to="/settings" size="xs">business settings</Anchor> to
-                      print it here.
-                    </Text>
-                  )}
-                </Stack>
-              </section>
-
-              <Group
-                justify="space-between"
-                className="sx-surface sx-savebar"
-                p="md"
-                gap="sm"
-              >
-                <div>
-                  <Text size="xs" c="dimmed">Total</Text>
-                  <Text fw={600} size="lg" c="night.8" className="num">
-                    {money(totals.total, v.currency)}
-                  </Text>
-                </div>
-                <Group gap="sm" wrap="wrap" justify="flex-end">
-                  <Button variant="light" leftSection={<IconEye size={16} />} onClick={preview.open} title="Preview (Alt+P)">
-                    Preview
-                  </Button>
-                  <Button variant="default" component={Link} to={editing ? `/invoices/${editing}` : '/invoices'}>
-                    Cancel
-                  </Button>
-                  <Button type="submit" loading={save.isPending}>
-                    Save {docLabel}
-                  </Button>
+                  <Tooltip label="Rename this heading" withArrow>
+                    <ActionIcon variant="subtle" color="gray" onClick={() => notesHeading.current?.focus()} aria-label="Rename notes heading">
+                      <IconPencil size={16} />
+                    </ActionIcon>
+                  </Tooltip>
                 </Group>
-              </Group>
+                <Text size="xs" c="dimmed" mb="sm">
+                  This heading prints above your notes. Rename it to anything, e.g. “Task List”.
+                </Text>
+                <Textarea
+                  aria-label="Notes"
+                  placeholder="Write anything to print on the invoice: a task list, hours worked, delivery details…"
+                  autosize
+                  minRows={3}
+                  {...form.getInputProps('notes')}
+                />
+                <Text size="xs" c="dimmed" mt={6}>
+                  Prints beside the signature; long notes continue across the full width below it.
+                </Text>
+                <Divider my="md" />
+                <Checkbox
+                  label="Show bank details on this invoice"
+                  {...form.getInputProps('show_bank_details', { type: 'checkbox' })}
+                />
+                {business.data && !business.data.bank_account_number && (
+                  <Text size="xs" c="dimmed" mt={6}>
+                    Add your bank account in <Anchor component={Link} to="/settings" size="xs">business settings</Anchor> to
+                    print it here.
+                  </Text>
+                )}
+              </section>
             </Stack>
           </div>
 
@@ -567,16 +589,29 @@ export function InvoiceEditorPage() {
       >
         <div className="sx-preview-bar">
           <div style={{ minWidth: 0 }}>
-            <Text fw={600} c="night.8" truncate>
-              {displayNumber || `New ${docLabel}`}
-            </Text>
-            <Text size="xs" c="dimmed" visibleFrom="xs">
-              Updates as you edit. Esc closes it.
+            <Group gap="xs" wrap="nowrap">
+              <Text fw={600} c="night.8" truncate>
+                {displayNumber || `New ${docLabel}`}
+              </Text>
+              <Badge color={unsaved ? 'orange' : 'green'} variant="light" radius="sm" tt="none" style={{ flex: 'none' }}>
+                {unsaved ? 'Not saved yet' : 'Saved'}
+              </Badge>
+            </Group>
+            <Text size="xs" c="dimmed" visibleFrom="sm">
+              {unsaved ? 'This is how it will look once you save. Esc closes the preview.' : 'Esc closes the preview.'}
             </Text>
           </div>
-          <Button onClick={preview.close} leftSection={<IconArrowLeft size={16} />} data-autofocus style={{ flex: 'none' }}>
-            Back to editing
-          </Button>
+          <Group gap="sm" wrap="nowrap" style={{ flex: 'none' }}>
+            <Button variant="default" onClick={preview.close} leftSection={<IconArrowLeft size={16} />} data-autofocus>
+              <span className="sx-hide-xs">Back to editing</span>
+              <span className="sx-show-xs">Edit</span>
+            </Button>
+            {unsaved && (
+              <Button onClick={() => submit()} loading={save.isPending} leftSection={<IconDeviceFloppy size={16} />}>
+                Save
+              </Button>
+            )}
+          </Group>
         </div>
         <div className="sx-preview-body">
           <SheetPreview doc={doc} />

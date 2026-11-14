@@ -1,8 +1,6 @@
 import {
   Button,
-  FileButton,
   Group,
-  Image,
   Loader,
   NumberInput,
   Select,
@@ -19,8 +17,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, type ReactNode } from 'react';
 
 import { api, type Business } from '../api';
-import { PageHeader } from '../components/bits';
-import { fileToDataUrl, fiscalYear } from '../lib/format';
+import { FormHeader } from '../components/FormHeader';
+import { ImageDrop } from '../components/ImageDrop';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
+import { fiscalYear } from '../lib/format';
 import { stateName, stateOptions } from '../lib/states';
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
@@ -30,59 +30,6 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
       {hint && <Text size="sm" c="dimmed" mb="md">{hint}</Text>}
       {children}
     </section>
-  );
-}
-
-function ImagePicker({
-  label,
-  hint,
-  value,
-  onChange,
-}: {
-  label: string;
-  hint: string;
-  value: string | null;
-  onChange: (v: string | null) => void;
-}) {
-  return (
-    <div>
-      <Text size="sm" fw={500} mb={4}>{label}</Text>
-      <div
-        style={{
-          height: 110,
-          border: '1px dashed var(--sx-rule)',
-          borderRadius: 8,
-          display: 'grid',
-          placeItems: 'center',
-          background: '#fbfcfe',
-          padding: 8,
-        }}
-      >
-        {value ? (
-          <Image src={value} alt={label} mah={92} maw="100%" fit="contain" />
-        ) : (
-          <Text size="xs" c="dimmed">{hint}</Text>
-        )}
-      </div>
-      <Group gap="xs" mt={8}>
-        <FileButton
-          accept="image/png,image/jpeg,image/svg+xml,image/webp"
-          onChange={async (f) => {
-            if (!f) return;
-            if (f.size > 1_500_000) {
-              notifications.show({ color: 'red', message: 'Choose an image under 1.5 MB' });
-              return;
-            }
-            onChange(await fileToDataUrl(f));
-          }}
-        >
-          {(props) => <Button size="xs" variant="default" {...props}>{value ? 'Replace' : 'Upload'}</Button>}
-        </FileButton>
-        {value && (
-          <Button size="xs" variant="subtle" color="gray" onClick={() => onChange(null)}>Remove</Button>
-        )}
-      </Group>
-    </div>
   );
 }
 
@@ -115,9 +62,13 @@ export function SettingsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q.data]);
 
+  const dirty = form.isDirty();
+  useUnsavedGuard(dirty);
+
   const save = useMutation({
     mutationFn: (v: Business) => api.saveBusiness({ ...v, state: stateName(v.state_code) }),
     onSuccess: () => {
+      form.resetDirty(); // what's on screen is now what's saved
       qc.invalidateQueries();
       notifications.show({ color: 'green', message: 'Business settings saved' });
     },
@@ -137,8 +88,17 @@ export function SettingsPage() {
 
   return (
     <div className="sx-page sx-page-form">
-      <PageHeader title="Business settings" subtitle="What prints in the “Billed by” part of every invoice." />
-      <form onSubmit={form.onSubmit((val) => save.mutate(val))}>
+      <FormHeader
+        title="Business settings"
+        subtitle="What prints in the “Billed by” part of every invoice."
+        dirty={dirty}
+        actions={
+          <Button type="submit" form="settings-form" loading={save.isPending} disabled={!dirty}>
+            Save<span className="sx-hide-xs">&nbsp;settings</span>
+          </Button>
+        }
+      />
+      <form id="settings-form" onSubmit={form.onSubmit((val) => save.mutate(val))}>
         <Stack gap="lg">
           <Section title="Your business">
             <SimpleGrid cols={{ base: 1, sm: 2 }}>
@@ -159,14 +119,14 @@ export function SettingsPage() {
 
           <Section title="Logo and signature">
             <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xl">
-              <ImagePicker
+              <ImageDrop
                 label="Invoice logo"
                 hint="A dark logo on a transparent background prints best"
                 value={v.logo}
                 onChange={(x) => form.setFieldValue('logo', x)}
               />
               <div>
-                <ImagePicker
+                <ImageDrop
                   label="Signature and stamp"
                   hint="PNG with a transparent background"
                   value={v.signature}
@@ -214,14 +174,8 @@ export function SettingsPage() {
               number yourself on the invoice, for example {v.invoice_prefix || 'INV'}/{fy}/00031; the next ones follow on from it.
             </Text>
             <Textarea label="Default notes" autosize minRows={2} mt="md" {...form.getInputProps('default_notes')} />
-            <Textarea label="Default terms and conditions" autosize minRows={2} mt="sm" {...form.getInputProps('default_terms')} />
           </Section>
 
-          <Group justify="flex-end" style={{ position: 'sticky', bottom: 12 }}>
-            <Button type="submit" loading={save.isPending} disabled={!form.isDirty()}>
-              Save settings
-            </Button>
-          </Group>
         </Stack>
       </form>
     </div>

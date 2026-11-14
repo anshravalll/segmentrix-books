@@ -1,14 +1,15 @@
 import {
   ActionIcon,
+  Box,
   Button,
   Checkbox,
-  FileButton,
   Group,
   Loader,
   NumberInput,
   Radio,
   Select,
   SimpleGrid,
+  Space,
   Stack,
   Text,
   Textarea,
@@ -17,14 +18,16 @@ import {
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
-import { IconArrowLeft, IconPlus, IconTrash } from '@tabler/icons-react';
+import { IconPlus, IconTrash } from '@tabler/icons-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { api, type ClientInput } from '../api';
 import { ClientAvatar } from '../components/bits';
-import { fileToDataUrl } from '../lib/format';
+import { FormHeader } from '../components/FormHeader';
+import { ImageDrop } from '../components/ImageDrop';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { COUNTRIES, CURRENCIES, INDUSTRIES, stateName, stateOptions } from '../lib/states';
 
 export const emptyClient = (): ClientInput => ({
@@ -111,6 +114,9 @@ export function ClientFormPage() {
     }
   };
 
+  const dirty = form.isDirty();
+  const allowLeave = useUnsavedGuard(dirty);
+
   const save = useMutation({
     mutationFn: (v: ClientInput) => {
       const body = { ...v, state: v.country === 'India' ? stateName(v.state_code) : v.state };
@@ -119,6 +125,7 @@ export function ClientFormPage() {
     onSuccess: (c) => {
       qc.invalidateQueries();
       notifications.show({ color: 'green', message: `${c.name} saved` });
+      allowLeave();
       navigate(`/clients?open=${c.id}`);
     },
     onError: (e: Error) => notifications.show({ color: 'red', title: 'Client not saved', message: e.message }),
@@ -137,35 +144,39 @@ export function ClientFormPage() {
 
   return (
     <div className="sx-page sx-page-form">
-      <Group gap="sm" mb="lg">
-        <ActionIcon variant="subtle" color="gray" component={Link} to="/clients" aria-label="Back to clients">
-          <IconArrowLeft size={20} />
-        </ActionIcon>
-        <Title order={1} c="night.8">{editing ? `Edit ${existing.data?.name}` : 'Add a client'}</Title>
-      </Group>
+      <FormHeader
+        title={editing ? `Edit ${existing.data?.name}` : 'Add a client'}
+        backTo="/clients"
+        dirty={dirty}
+        actions={
+          <>
+            <Button variant="default" component={Link} to="/clients" visibleFrom="sm">Cancel</Button>
+            <Button type="submit" form="client-form" loading={save.isPending}>
+              {editing ? <>Save<span className="sx-hide-xs">&nbsp;changes</span></> : 'Add client'}
+            </Button>
+          </>
+        }
+      />
 
-      <form onSubmit={form.onSubmit((val) => save.mutate(val))}>
+      <form id="client-form" onSubmit={form.onSubmit((val) => save.mutate(val))}>
         <Stack gap="lg">
           <Section title="Basic information">
-            <Group align="flex-start" gap="lg" mb="md">
-              <ClientAvatar name={v.name || '?'} logo={v.logo} size={64} />
-              <Stack gap={6}>
-                <Group gap="xs">
-                  <FileButton
-                    accept="image/png,image/jpeg,image/svg+xml,image/webp"
-                    onChange={async (f) => f && form.setFieldValue('logo', await fileToDataUrl(f))}
-                  >
-                    {(props) => <Button variant="default" size="xs" {...props}>Upload logo</Button>}
-                  </FileButton>
-                  {v.logo && (
-                    <Button variant="subtle" color="gray" size="xs" onClick={() => form.setFieldValue('logo', null)}>
-                      Remove
-                    </Button>
-                  )}
-                </Group>
-                <Text size="xs" c="dimmed">Without a logo, the first letter of the name is shown.</Text>
-              </Stack>
-            </Group>
+            <div style={{ maxWidth: 500 }}>
+              <ImageDrop
+                label="Logo"
+                hint="Without a logo, the first letter of the name is shown."
+                value={v.logo}
+                onChange={(x) => form.setFieldValue('logo', x)}
+                height={96}
+                aside={
+                  // How the client appears in lists; on phones the drop area alone shows the logo.
+                  <Box visibleFrom="xs">
+                    <ClientAvatar name={v.name || '?'} logo={v.logo} size={64} />
+                  </Box>
+                }
+              />
+            </div>
+            <Space h="md" />
             <SimpleGrid cols={{ base: 1, sm: 2 }}>
               <TextInput label="Business name" withAsterisk {...form.getInputProps('name')} />
               <Select
@@ -306,10 +317,6 @@ export function ClientFormPage() {
             </Stack>
           </Section>
 
-          <Group justify="flex-end" gap="sm">
-            <Button variant="default" component={Link} to="/clients">Cancel</Button>
-            <Button type="submit" loading={save.isPending}>{editing ? 'Save changes' : 'Add client'}</Button>
-          </Group>
         </Stack>
       </form>
     </div>
