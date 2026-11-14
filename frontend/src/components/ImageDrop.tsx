@@ -36,15 +36,19 @@ export function ImageDrop({
   value,
   onChange,
   height = 120,
-  aside,
+  avatar,
 }: {
   label: string;
   hint: string;
   value: string | null | undefined;
   onChange: (v: string | null) => void;
   height?: number;
-  /** Shown to the left of the drop area, its top level with the box (e.g. the client's avatar). */
-  aside?: ReactNode;
+  /**
+   * Compact "profile picture" layout: this avatar (the current logo, or the first letter) sits
+   * inside the drop area, centred, with the instructions beside it. Without it the drop area
+   * shows a large preview of the image, for things that print (invoice logo, signature).
+   */
+  avatar?: ReactNode;
 }) {
   const accept = async (files: File[]) => {
     const f = files[0];
@@ -62,10 +66,7 @@ export function ImageDrop({
       <Text size="sm" fw={500} mb={4}>
         {label}
       </Text>
-      <Group gap="md" wrap="nowrap" align="flex-start">
-      {aside}
       <Dropzone
-        style={{ flex: 1, minWidth: 0 }}
         onDrop={accept}
         onReject={(r) => notifications.show({ color: 'red', message: reasonFor(r) })}
         accept={ACCEPT}
@@ -74,44 +75,69 @@ export function ImageDrop({
         multiple={false}
         radius="md"
         className="sx-dropzone"
+        data-compact={avatar ? true : undefined}
         aria-label={`${label}: drop an image or click to choose one`}
       >
-        <Group justify="center" align="center" mih={height - 34} style={{ pointerEvents: 'none' }}>
-          <Dropzone.Accept>
-            <Stack align="center" gap={4}>
-              <IconUpload size={28} color="var(--mantine-color-dynamics-6)" />
-              <Text size="sm">Drop to upload</Text>
-            </Stack>
-          </Dropzone.Accept>
-          <Dropzone.Reject>
-            <Stack align="center" gap={4}>
-              <IconPhotoX size={28} color="var(--mantine-color-red-6)" />
-              <Text size="sm">PNG, JPG, SVG or WebP under 1.5 MB</Text>
-            </Stack>
-          </Dropzone.Reject>
-          <Dropzone.Idle>
-            {value ? (
-              <Image src={value} alt={label} mah={height - 34} maw="100%" fit="contain" />
-            ) : (
-              <Stack align="center" gap={4}>
-                <IconPhotoUp size={26} color="var(--mantine-color-gray-5)" />
+        {avatar ? (
+          <Group gap="md" wrap="nowrap" align="center" style={{ pointerEvents: 'none' }}>
+            <div style={{ flex: 'none' }}>{avatar}</div>
+            <div style={{ minWidth: 0 }}>
+              <Dropzone.Idle>
                 <Text size="sm">
-                  Drag an image here or <Text span c="dynamics.6" fw={500}>choose a file</Text>
+                  {value ? 'Drag a new logo here or ' : 'Drag a logo here or '}
+                  <Text span c="dynamics.6" fw={500} style={{ whiteSpace: 'nowrap' }}>choose a file</Text>
                 </Text>
-                <Text size="xs" c="dimmed" ta="center">
-                  {hint}
+                <Text size="xs" c="dimmed">
+                  {value ? 'PNG, JPG, SVG or WebP under 1.5 MB' : hint}
                 </Text>
+              </Dropzone.Idle>
+              <Dropzone.Accept>
+                <Text size="sm" c="dynamics.6" fw={500}>Drop to upload</Text>
+              </Dropzone.Accept>
+              <Dropzone.Reject>
+                <Text size="sm" c="red.7">PNG, JPG, SVG or WebP under 1.5 MB</Text>
+              </Dropzone.Reject>
+            </div>
+          </Group>
+        ) : (
+          <Group justify="center" align="center" mih={height - 34} style={{ pointerEvents: 'none' }}>
+            <Dropzone.Accept>
+              <Stack align="center" gap={4}>
+                <IconUpload size={28} color="var(--mantine-color-dynamics-6)" />
+                <Text size="sm">Drop to upload</Text>
               </Stack>
-            )}
-          </Dropzone.Idle>
-        </Group>
+            </Dropzone.Accept>
+            <Dropzone.Reject>
+              <Stack align="center" gap={4}>
+                <IconPhotoX size={28} color="var(--mantine-color-red-6)" />
+                <Text size="sm">PNG, JPG, SVG or WebP under 1.5 MB</Text>
+              </Stack>
+            </Dropzone.Reject>
+            <Dropzone.Idle>
+              {value ? (
+                <Image src={value} alt={label} mah={height - 34} maw="100%" fit="contain" />
+              ) : (
+                <Stack align="center" gap={4}>
+                  <IconPhotoUp size={26} color="var(--mantine-color-gray-5)" />
+                  <Text size="sm">
+                    Drag an image here or <Text span c="dynamics.6" fw={500}>choose a file</Text>
+                  </Text>
+                  <Text size="xs" c="dimmed" ta="center">
+                    {hint}
+                  </Text>
+                </Stack>
+              )}
+            </Dropzone.Idle>
+          </Group>
+        )}
       </Dropzone>
-      </Group>
       {value && (
         <Group gap="xs" mt={6}>
-          <Text size="xs" c="dimmed">
-            Drop a new image on it to replace it.
-          </Text>
+          {!avatar && (
+            <Text size="xs" c="dimmed">
+              Drop a new image on it to replace it.
+            </Text>
+          )}
           <Button size="compact-xs" variant="subtle" color="red" onClick={() => onChange(null)}>
             Remove
           </Button>
