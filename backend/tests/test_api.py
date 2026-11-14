@@ -149,3 +149,30 @@ def test_demo_seed_loads_linked_data(tmp_path):
     assert len(statuses) == 13 and out[1] == "7"
     assert statuses["PI/26-27/00001"] == "converted" and statuses["PI/26-27/00002"] == "open"
     assert statuses["PSI/26-27/00003"] == "cancelled" and statuses["PSI/26-27/00001"] == "paid"
+
+
+def test_notes_heading_is_its_own_field(api):
+    client = make_client(api, name="Notes Heading Co")
+    body = invoice_body(client["id"], notes_title="  Task List ", notes="Task list\nLine two")
+    inv = api.post("/api/invoices", json=body).json()
+    # the heading is trimmed and stored; the notes stay exactly as typed
+    assert inv["notes_title"] == "Task List" and inv["notes"] == "Task list\nLine two"
+    dup = api.post(f"/api/invoices/{inv['id']}/duplicate").json()
+    assert dup["notes_title"] == "Task List"
+    plain = api.post("/api/invoices", json=invoice_body(client["id"], notes="Thanks")).json()
+    assert plain["notes_title"] == ""
+    too_long = api.post("/api/invoices", json=invoice_body(client["id"], notes_title="x" * 61))
+    assert too_long.status_code == 422
+
+
+def test_start_up_adds_columns_to_an_older_database(api):
+    from sqlalchemy import inspect, text
+
+    from app.db import engine, init_db
+
+    with engine.begin() as conn:  # simulate a database created before notes_title existed
+        conn.execute(text("ALTER TABLE invoice DROP COLUMN notes_title"))
+    assert "notes_title" not in {c["name"] for c in inspect(engine).get_columns("invoice")}
+    init_db()
+    assert "notes_title" in {c["name"] for c in inspect(engine).get_columns("invoice")}
+    assert api.get("/api/invoices").status_code == 200

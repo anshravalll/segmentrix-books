@@ -4,7 +4,6 @@ import {
   Autocomplete,
   Button,
   Checkbox,
-  Grid,
   Group,
   Loader,
   Modal,
@@ -20,8 +19,9 @@ import {
 } from '@mantine/core';
 import { DateInput } from '@mantine/dates';
 import { useForm } from '@mantine/form';
+import { useDisclosure, useHotkeys, useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
-import { IconArrowLeft, IconPlus, IconTrash } from '@tabler/icons-react';
+import { IconArrowLeft, IconEye, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { useEffect, useMemo, useState } from 'react';
@@ -65,6 +65,7 @@ interface EditorForm {
   po_date: Date | null;
   currency: string;
   place_of_supply: string;
+  notes_title: string;
   notes: string;
   terms: string;
   show_bank_details: boolean;
@@ -147,6 +148,11 @@ export function InvoiceEditorPage() {
   const qc = useQueryClient();
   const [numberTouched, setNumberTouched] = useState(false);
   const [quickClient, setQuickClient] = useState(false);
+  // The form takes the page; the invoice opens full screen with Preview (Alt+P). Screens wide
+  // enough to show both at a readable size (1920px+) also keep a live preview beside the form.
+  const [previewOpen, preview] = useDisclosure(false);
+  const docked = useMediaQuery('(min-width: 1920px)');
+  useHotkeys([['alt+P', preview.toggle]], []);
 
   const business = useQuery({ queryKey: ['business'], queryFn: api.business });
   const clients = useQuery({ queryKey: ['clients', 'active', ''], queryFn: () => api.clients({ status: 'active' }) });
@@ -167,6 +173,7 @@ export function InvoiceEditorPage() {
       po_date: null,
       currency: 'INR',
       place_of_supply: '',
+      notes_title: '',
       notes: '',
       terms: '',
       show_bank_details: true,
@@ -198,6 +205,7 @@ export function InvoiceEditorPage() {
       po_date: inv.po_date ? dayjs(inv.po_date).toDate() : null,
       currency: inv.currency,
       place_of_supply: inv.place_of_supply,
+      notes_title: inv.notes_title,
       notes: inv.notes,
       terms: inv.terms,
       show_bank_details: inv.show_bank_details,
@@ -279,6 +287,7 @@ export function InvoiceEditorPage() {
     sgst: totals.sgst,
     igst: totals.igst,
     total: totals.total,
+    notes_title: v.notes_title,
     notes: v.notes,
     terms: v.terms,
     show_bank_details: v.show_bank_details,
@@ -296,6 +305,7 @@ export function InvoiceEditorPage() {
         po_date: isoDate(f.po_date),
         currency: f.currency,
         place_of_supply: f.place_of_supply,
+        notes_title: f.notes_title.trim(),
         notes: f.notes,
         terms: f.terms,
         show_bank_details: f.show_bank_details,
@@ -353,8 +363,8 @@ export function InvoiceEditorPage() {
       </Group>
 
       <form onSubmit={form.onSubmit((f) => save.mutate(f))}>
-        <Grid gutter="xl" align="flex-start">
-          <Grid.Col span={{ base: 12, md: 5 }}>
+        <div className="sx-editor" data-docked={docked || undefined}>
+          <div className="sx-editor-form">
             <Stack gap="lg">
               <section className="sx-surface" style={{ padding: 20 }}>
                 <Title order={2} mb="md">Billed to</Title>
@@ -483,9 +493,16 @@ export function InvoiceEditorPage() {
               <section className="sx-surface" style={{ padding: 20 }}>
                 <Title order={2} mb="md">Notes and terms</Title>
                 <Stack gap="sm">
+                  <TextInput
+                    label="Notes heading"
+                    placeholder="Notes"
+                    description="Printed above your notes. Leave it blank to print “Notes”."
+                    maxLength={60}
+                    {...form.getInputProps('notes_title')}
+                  />
                   <Textarea
                     label="Notes"
-                    description="Shown under the totals, e.g. a task list or hours worked"
+                    description="E.g. a task list or hours worked. Printed beside the totals when bank details are hidden, otherwise under them."
                     autosize
                     minRows={2}
                     {...form.getInputProps('notes')}
@@ -506,9 +523,9 @@ export function InvoiceEditorPage() {
 
               <Group
                 justify="space-between"
-                className="sx-surface"
+                className="sx-surface sx-savebar"
                 p="md"
-                style={{ position: 'sticky', bottom: 12, zIndex: 5, boxShadow: '0 4px 18px rgba(27,37,80,.12)' }}
+                gap="sm"
               >
                 <div>
                   <Text size="xs" c="dimmed">Total</Text>
@@ -516,7 +533,10 @@ export function InvoiceEditorPage() {
                     {money(totals.total, v.currency)}
                   </Text>
                 </div>
-                <Group gap="sm">
+                <Group gap="sm" wrap="wrap" justify="flex-end">
+                  <Button variant="light" leftSection={<IconEye size={16} />} onClick={preview.open} title="Preview (Alt+P)">
+                    Preview
+                  </Button>
                   <Button variant="default" component={Link} to={editing ? `/invoices/${editing}` : '/invoices'}>
                     Cancel
                   </Button>
@@ -526,15 +546,42 @@ export function InvoiceEditorPage() {
                 </Group>
               </Group>
             </Stack>
-          </Grid.Col>
+          </div>
 
-          <Grid.Col span={{ base: 12, md: 7 }}>
+          {docked && (
             <div className="sx-desk" aria-label="Live preview">
               <SheetPreview doc={doc} />
             </div>
-          </Grid.Col>
-        </Grid>
+          )}
+        </div>
       </form>
+
+      <Modal
+        opened={previewOpen}
+        onClose={preview.close}
+        fullScreen
+        padding={0}
+        withCloseButton={false}
+        transitionProps={{ transition: 'fade', duration: 150 }}
+        aria-label="Invoice preview"
+      >
+        <div className="sx-preview-bar">
+          <div style={{ minWidth: 0 }}>
+            <Text fw={600} c="night.8" truncate>
+              {displayNumber || `New ${docLabel}`}
+            </Text>
+            <Text size="xs" c="dimmed" visibleFrom="xs">
+              Updates as you edit. Esc closes it.
+            </Text>
+          </div>
+          <Button onClick={preview.close} leftSection={<IconArrowLeft size={16} />} data-autofocus style={{ flex: 'none' }}>
+            Back to editing
+          </Button>
+        </div>
+        <div className="sx-preview-body">
+          <SheetPreview doc={doc} />
+        </div>
+      </Modal>
 
       <QuickClientModal
         opened={quickClient}

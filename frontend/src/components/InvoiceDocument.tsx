@@ -41,6 +41,7 @@ export interface DocView {
   sgst: number;
   igst: number;
   total: number;
+  notes_title?: string;
   notes: string;
   terms: string;
   show_bank_details: boolean;
@@ -130,15 +131,6 @@ function Party({ title, p, client }: { title: string; p: PartyLike; client?: boo
   );
 }
 
-/** Notes print under their own heading: the first line when there are several (e.g. "Task List"). */
-function splitNotes(notes: string) {
-  const lines = notes.trim().split('\n');
-  if (lines.length > 1 && lines[0].trim().length <= 60) {
-    return { heading: lines[0].trim(), body: lines.slice(1).join('\n').trim() };
-  }
-  return { heading: 'Notes', body: notes.trim() };
-}
-
 export function InvoiceDocument({ doc }: { doc: DocView }) {
   const b = doc.business;
   const c = doc.client;
@@ -147,7 +139,17 @@ export function InvoiceDocument({ doc }: { doc: DocView }) {
   const proforma = doc.doc_type === 'proforma';
   const title = proforma ? 'Proforma Invoice' : 'Invoice';
   const showBank = doc.show_bank_details && !!(b.bank_account_number || b.upi_id);
-  const notes = doc.notes.trim() ? splitNotes(doc.notes) : null;
+  const notes = doc.notes.trim()
+    ? (
+        <section className="doc-note">
+          <h2 className="doc-h3">{doc.notes_title?.trim() || 'Notes'}</h2>
+          <p>{doc.notes.trim()}</p>
+        </section>
+      )
+    : null;
+  // Without bank details the left half under the items is empty, so the notes sit there,
+  // beside the totals and signature, instead of under them.
+  const notesBeside = !showBank && !!notes;
   const place =
     doc.place_of_supply === OTHER_COUNTRY
       ? 'Outside India (96)'
@@ -247,7 +249,8 @@ export function InvoiceDocument({ doc }: { doc: DocView }) {
         </div>
 
         <section className="doc-lower">
-          <div>
+          <div className="doc-lower-left">
+            {notesBeside && notes}
             {showBank && (
               <div className="doc-box doc-bank">
                 <h2 className="doc-h3">Bank Details</h2>
@@ -262,7 +265,7 @@ export function InvoiceDocument({ doc }: { doc: DocView }) {
               </div>
             )}
           </div>
-          <div>
+          <div className="doc-lower-right">
             <div className="doc-totals">
               <div>Amount</div>
               <div className="r"><Amount value={doc.subtotal} currency={cur} /></div>
@@ -296,12 +299,7 @@ export function InvoiceDocument({ doc }: { doc: DocView }) {
           </div>
         </section>
 
-        {notes && (
-          <section className="doc-note">
-            <h2 className="doc-h3">{notes.heading}</h2>
-            <p>{notes.body}</p>
-          </section>
-        )}
+        {!notesBeside && notes}
         {doc.terms.trim() && (
           <section className="doc-note">
             <h2 className="doc-h3">Terms and Conditions</h2>
