@@ -84,7 +84,7 @@ export function InvoiceViewPage() {
     });
 
   return (
-    <div className="sx-page" style={{ maxWidth: 1400 }}>
+    <div className="sx-page">
       <Group justify="space-between" mb="lg" wrap="wrap" gap="sm">
         <Group gap="sm">
           <ActionIcon variant="subtle" color="gray" component={Link} to="/invoices" aria-label="Back to invoices">

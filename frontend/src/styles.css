@@ -50,7 +50,7 @@ body {
 
 .sx-logo-link {
   display: block;
-  margin: 8px 6px 28px;
+  margin: 8px 6px 20px;
   border-radius: 6px;
 }
 
@@ -66,7 +66,19 @@ body {
 }
 
 .sx-nav[data-rail] .sx-logo-link {
-  margin: 8px 0 28px;
+  margin: 8px 0 20px;
+}
+
+/* A short rule that fades out, separating the brand from the navigation. */
+.sx-nav-rule {
+  height: 1px;
+  margin: 0 6px 16px;
+  border: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+}
+
+.sx-nav[data-rail] .sx-nav-rule {
+  margin: 0 10px 16px;
 }
 
 .sx-logo-link:focus-visible {
@@ -109,6 +121,11 @@ body {
   .sx-page {
     padding: 20px 16px 48px;
   }
+}
+
+/* Forms read best narrow, but they keep the same left edge and top margin as every other page. */
+.sx-page-form > * {
+  max-width: 920px;
 }
 
 .sx-surface {
@@ -377,6 +394,11 @@ body {
   font-size: 7.56pt;
 }
 
+.doc-hsn {
+  display: block;
+  line-height: 11pt;
+}
+
 .doc-desc {
   line-height: 11pt;
   white-space: pre-line;
@@ -446,7 +468,7 @@ body {
 }
 
 .doc-sign {
-  margin-top: 8.22pt;
+  margin-top: 7.14pt;
   text-align: center;
   line-height: 12.87pt;
 }
@@ -456,7 +478,7 @@ body {
   display: block;
   width: 108pt;
   height: 81pt;
-  margin: 0 auto 10.9pt;
+  margin: 0 auto 11.98pt;
   object-fit: contain;
 }
 

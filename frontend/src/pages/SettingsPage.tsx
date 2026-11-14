@@ -136,7 +136,7 @@ export function SettingsPage() {
   const fy = fiscalYear(new Date());
 
   return (
-    <div className="sx-page" style={{ maxWidth: 920 }}>
+    <div className="sx-page sx-page-form">
       <PageHeader title="Business settings" subtitle="What prints in the “Billed by” part of every invoice." />
       <form onSubmit={form.onSubmit((val) => save.mutate(val))}>
         <Stack gap="lg">

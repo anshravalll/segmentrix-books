@@ -60,6 +60,7 @@ export function Layout() {
                 <img src="/segmentrix-logo-white.png" alt="" className="sx-logo" />
               )}
             </UnstyledButton>
+            <hr className="sx-nav-rule" />
             <Stack gap={2} component="nav" aria-label="Main">
               {NAV.map(({ to, label, icon: Icon }) => (
                 <Tooltip key={to} label={label} position="right" withArrow disabled={!rail} openDelay={150}>
