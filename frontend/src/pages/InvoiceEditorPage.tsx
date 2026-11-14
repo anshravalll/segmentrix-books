@@ -354,7 +354,7 @@ export function InvoiceEditorPage() {
 
       <form onSubmit={form.onSubmit((f) => save.mutate(f))}>
         <Grid gutter="xl" align="flex-start">
-          <Grid.Col span={{ base: 12, lg: 5 }}>
+          <Grid.Col span={{ base: 12, md: 5 }}>
             <Stack gap="lg">
               <section className="sx-surface" style={{ padding: 20 }}>
                 <Title order={2} mb="md">Billed to</Title>
@@ -374,7 +374,7 @@ export function InvoiceEditorPage() {
                 <Anchor component="button" type="button" size="sm" mt={6} onClick={() => setQuickClient(true)}>
                   Add a new client
                 </Anchor>
-                <SimpleGrid cols={2} mt="md">
+                <SimpleGrid cols={{ base: 1, xs: 2 }} mt="md">
                   <Select
                     label="Place of supply"
                     withAsterisk
@@ -397,7 +397,7 @@ export function InvoiceEditorPage() {
 
               <section className="sx-surface" style={{ padding: 20 }}>
                 <Title order={2} mb="md">Details</Title>
-                <SimpleGrid cols={2}>
+                <SimpleGrid cols={{ base: 1, xs: 2 }}>
                   <TextInput
                     label={v.doc_type === 'proforma' ? 'Proforma number' : 'Invoice number'}
                     value={displayNumber}
@@ -528,7 +528,7 @@ export function InvoiceEditorPage() {
             </Stack>
           </Grid.Col>
 
-          <Grid.Col span={{ base: 12, lg: 7 }}>
+          <Grid.Col span={{ base: 12, md: 7 }}>
             <div className="sx-desk" aria-label="Live preview">
               <SheetPreview doc={doc} />
             </div>

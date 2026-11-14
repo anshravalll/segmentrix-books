@@ -36,7 +36,7 @@ export const theme = createTheme({
     fontFamily: 'Rubik, system-ui, sans-serif',
     fontWeight: '600',
     sizes: {
-      h1: { fontSize: '1.75rem', lineHeight: '1.2' },
+      h1: { fontSize: 'clamp(1.4rem, 1.05rem + 1.6vw, 1.75rem)', lineHeight: '1.2' }, // smaller on phones
       h2: { fontSize: '1.25rem', lineHeight: '1.3' },
       h3: { fontSize: '1rem', lineHeight: '1.4' },
     },

@@ -17,7 +17,7 @@ const STATUS: Record<InvoiceStatus, { label: string; color: string }> = {
 export function StatusBadge({ status }: { status: InvoiceStatus }) {
   const s = STATUS[status];
   return (
-    <Badge variant="light" color={s.color} radius="sm" tt="none" fw={500} size="md">
+    <Badge variant="light" color={s.color} radius="sm" tt="none" fw={500} size="md" style={{ flex: 'none' }} styles={{ label: { overflow: 'visible' } }}>
       {s.label}
     </Badge>
   );

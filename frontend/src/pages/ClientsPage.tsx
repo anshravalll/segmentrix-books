@@ -68,6 +68,29 @@ export function ClientsPage() {
       ]),
     ]);
 
+  const rowMenu = (c: Client) => (
+    <Menu position="bottom-end">
+      <Menu.Target>
+        <ActionIcon variant="subtle" color="gray" aria-label={`Actions for ${c.name}`}>
+          <IconDots size={18} />
+        </ActionIcon>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Item leftSection={<IconEye size={16} />} onClick={() => setParam('open', String(c.id))}>View</Menu.Item>
+        <Menu.Item leftSection={<IconFilePlus size={16} />} onClick={() => navigate(`/invoices/new?client=${c.id}`)}>
+          New invoice
+        </Menu.Item>
+        <Menu.Item leftSection={<IconEdit size={16} />} onClick={() => navigate(`/clients/${c.id}/edit`)}>Edit</Menu.Item>
+        <Menu.Item
+          leftSection={c.archived ? <IconRestore size={16} /> : <IconArchive size={16} />}
+          onClick={() => toggleArchive(c)}
+        >
+          {c.archived ? 'Restore' : 'Archive'}
+        </Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
+  );
+
   return (
     <div className="sx-page">
       <PageHeader
@@ -108,14 +131,37 @@ export function ClientsPage() {
           </Text>
         </Group>
 
-        <Table.ScrollContainer minWidth={820}>
+        <Stack gap={0} hiddenFrom="sm">
+          {list.isLoading && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} h={56} m="md" mb={0} />)}
+          {data.map((c) => (
+            <div key={c.id} className="sx-row-card" onClick={() => setParam('open', String(c.id))}>
+              <Group gap="sm" wrap="nowrap" align="flex-start">
+                <ClientAvatar name={c.name} logo={c.logo} />
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <Text size="sm" fw={600} truncate>{c.name}</Text>
+                  <Text size="xs" c="dimmed" truncate>
+                    {[c.kind === 'prospect' ? 'Prospect' : 'Client', c.city].filter(Boolean).join(' · ')}
+                  </Text>
+                  {c.outstanding > 0 && (
+                    <Text size="xs" fw={600} c="night.8" className="num" mt={2}>
+                      {money(c.outstanding, c.currency, { decimals: false })} outstanding
+                    </Text>
+                  )}
+                </div>
+                <div onClick={(e) => e.stopPropagation()}>{rowMenu(c)}</div>
+              </Group>
+            </div>
+          ))}
+        </Stack>
+
+        <Table.ScrollContainer minWidth={600} visibleFrom="sm">
           <Table className="sx-table" verticalSpacing="sm" horizontalSpacing="md">
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>Name</Table.Th>
-                <Table.Th>Industry</Table.Th>
+                <Table.Th visibleFrom="lg">Industry</Table.Th>
                 <Table.Th>GSTIN</Table.Th>
-                <Table.Th>Location</Table.Th>
+                <Table.Th visibleFrom="lg">Location</Table.Th>
                 <Table.Th className="right">Invoiced</Table.Th>
                 <Table.Th className="right">Outstanding</Table.Th>
                 <Table.Th w={48} />
@@ -134,7 +180,7 @@ export function ClientsPage() {
                     <Group gap="sm" wrap="nowrap">
                       <ClientAvatar name={c.name} logo={c.logo} />
                       <div style={{ minWidth: 0 }}>
-                        <Text size="sm" fw={500} truncate maw={280}>{c.name}</Text>
+                        <Text size="sm" fw={500} truncate maw={{ base: 200, lg: 280 }}>{c.name}</Text>
                         <Text size="xs" c="dimmed">
                           {c.kind === 'prospect' ? 'Prospect' : 'Client'}
                           {c.alias && `, ${c.alias}`}
@@ -142,9 +188,9 @@ export function ClientsPage() {
                       </div>
                     </Group>
                   </Table.Td>
-                  <Table.Td><Text size="sm" c={c.industry ? undefined : 'dimmed'}>{c.industry || '-'}</Text></Table.Td>
+                  <Table.Td visibleFrom="lg"><Text size="sm" c={c.industry ? undefined : 'dimmed'}>{c.industry || '-'}</Text></Table.Td>
                   <Table.Td className="num"><Text size="sm" c={c.gstin ? undefined : 'dimmed'}>{c.gstin || '-'}</Text></Table.Td>
-                  <Table.Td>
+                  <Table.Td visibleFrom="lg">
                     <Text size="sm">
                       {[c.city, c.country === 'India' ? stateName(c.state_code) || c.state : c.country].filter(Boolean).join(', ') || '-'}
                     </Text>
@@ -154,26 +200,7 @@ export function ClientsPage() {
                     {money(c.outstanding, c.currency, { decimals: false })}
                   </Table.Td>
                   <Table.Td onClick={(e) => e.stopPropagation()}>
-                    <Menu position="bottom-end">
-                      <Menu.Target>
-                        <ActionIcon variant="subtle" color="gray" aria-label={`Actions for ${c.name}`}>
-                          <IconDots size={18} />
-                        </ActionIcon>
-                      </Menu.Target>
-                      <Menu.Dropdown>
-                        <Menu.Item leftSection={<IconEye size={16} />} onClick={() => setParam('open', String(c.id))}>View</Menu.Item>
-                        <Menu.Item leftSection={<IconFilePlus size={16} />} onClick={() => navigate(`/invoices/new?client=${c.id}`)}>
-                          New invoice
-                        </Menu.Item>
-                        <Menu.Item leftSection={<IconEdit size={16} />} onClick={() => navigate(`/clients/${c.id}/edit`)}>Edit</Menu.Item>
-                        <Menu.Item
-                          leftSection={c.archived ? <IconRestore size={16} /> : <IconArchive size={16} />}
-                          onClick={() => toggleArchive(c)}
-                        >
-                          {c.archived ? 'Restore' : 'Archive'}
-                        </Menu.Item>
-                      </Menu.Dropdown>
-                    </Menu>
+                    {rowMenu(c)}
                   </Table.Td>
                 </Table.Tr>
               ))}

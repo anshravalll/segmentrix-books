@@ -5,7 +5,8 @@ import { useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 
 import { api } from '../api';
-import { docFromInvoice, InvoiceDocument } from '../components/InvoiceDocument';
+import { docFromInvoice } from '../components/InvoiceDocument';
+import { SheetPreview } from '../components/SheetPreview';
 
 /** Bare page with only the sheet: the browser's print dialog saves it as a PDF. */
 export function InvoicePrintPage() {
@@ -33,7 +34,7 @@ export function InvoicePrintPage() {
 
   return (
     <div className="print-root" style={{ padding: '24px 0 48px' }}>
-      <Group justify="center" mb="md" className="no-print" gap="sm">
+      <Group justify="center" mb="md" px="md" className="no-print" gap="sm">
         <Text size="sm" c="dimmed">
           Choose “Save as PDF” as the printer to download it.
         </Text>
@@ -41,8 +42,9 @@ export function InvoicePrintPage() {
           Print or save PDF
         </Button>
       </Group>
-      <div style={{ display: 'flex', justifyContent: 'center' }}>
-        <InvoiceDocument doc={docFromInvoice(q.data)} />
+      {/* Scaled to fit narrow screens; printing resets the zoom so the PDF is always full size. */}
+      <div className="sx-print-sheet">
+        <SheetPreview doc={docFromInvoice(q.data)} />
       </div>
     </div>
   );
