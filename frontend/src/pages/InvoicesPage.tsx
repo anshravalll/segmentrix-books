@@ -232,17 +232,24 @@ export function InvoicesPage() {
           </Text>
         </Group>
 
-        <Table.ScrollContainer minWidth={900}>
+        <Stack gap={0} hiddenFrom="sm">
+          {rows.isLoading && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} h={64} m="md" mb={0} />)}
+          {data.map((r) => (
+            <InvoiceCard key={r.id} r={r} onPay={setPaying} actions={actions} />
+          ))}
+        </Stack>
+
+        <Table.ScrollContainer minWidth={620} visibleFrom="sm">
           <Table className="sx-table" verticalSpacing="sm" horizontalSpacing="md" highlightOnHover={false}>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>Date</Table.Th>
+                <Table.Th visibleFrom="lg">Date</Table.Th>
                 <Table.Th>Number</Table.Th>
                 <Table.Th>Billed to</Table.Th>
-                <Table.Th className="right">Total</Table.Th>
+                <Table.Th className="right" visibleFrom="md">Total</Table.Th>
                 <Table.Th className="right">Balance due</Table.Th>
                 <Table.Th>Status</Table.Th>
-                <Table.Th>Due date</Table.Th>
+                <Table.Th visibleFrom="lg">Due date</Table.Th>
                 <Table.Th w={48} />
               </Table.Tr>
             </Table.Thead>
@@ -257,80 +264,31 @@ export function InvoicesPage() {
                 ))}
               {data.map((r) => (
                 <Table.Tr key={r.id} onClick={() => navigate(`/invoices/${r.id}`)}>
-                  <Table.Td className="num">{fmtDate(r.issue_date)}</Table.Td>
+                  <Table.Td className="num" visibleFrom="lg">{fmtDate(r.issue_date)}</Table.Td>
                   <Table.Td style={{ whiteSpace: 'nowrap' }}>
                     <Anchor component={Link} to={`/invoices/${r.id}`} fw={500} onClick={(e) => e.stopPropagation()}>
                       {r.number}
                     </Anchor>
                   </Table.Td>
-                  <Table.Td maw={260}>
+                  <Table.Td maw={{ base: 180, xl: 260 }}>
                     <Text truncate size="sm">
                       {r.client_name}
                     </Text>
                   </Table.Td>
-                  <Table.Td className="right num" fw={500}>
+                  <Table.Td className="right num" fw={500} visibleFrom="md">
                     {money(r.total, r.currency)}
                   </Table.Td>
                   <Table.Td className="right num" c={r.balance > 0 ? undefined : 'dimmed'}>
                     {r.doc_type === 'invoice' ? money(r.balance, r.currency) : '-'}
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td miw={112}>
                     <StatusBadge status={r.status} />
                   </Table.Td>
-                  <Table.Td className="num" c="dimmed">
+                  <Table.Td className="num" c="dimmed" visibleFrom="lg">
                     {fmtDate(r.due_date)}
                   </Table.Td>
                   <Table.Td onClick={(e) => e.stopPropagation()}>
-                    <Menu position="bottom-end" withinPortal>
-                      <Menu.Target>
-                        <ActionIcon variant="subtle" color="gray" aria-label={`Actions for ${r.number}`}>
-                          <IconDots size={18} />
-                        </ActionIcon>
-                      </Menu.Target>
-                      <Menu.Dropdown>
-                        {r.deleted ? (
-                          <>
-                            <Menu.Item leftSection={<IconRestore size={16} />} onClick={() => actions.restore(r)}>
-                              Restore
-                            </Menu.Item>
-                            <Menu.Item color="red" leftSection={<IconTrash size={16} />} onClick={() => actions.purge(r)}>
-                              Delete permanently
-                            </Menu.Item>
-                          </>
-                        ) : (
-                          <>
-                            {r.doc_type === 'invoice' && r.balance > 0 && (
-                              <Menu.Item leftSection={<IconCash size={16} />} onClick={() => setPaying(r)}>
-                                Record payment
-                              </Menu.Item>
-                            )}
-                            {r.doc_type === 'proforma' && r.status === 'open' && (
-                              <Menu.Item leftSection={<IconFileExport size={16} />} onClick={() => actions.convert(r)}>
-                                Convert to invoice
-                              </Menu.Item>
-                            )}
-                            <Menu.Item leftSection={<IconEdit size={16} />} onClick={() => navigate(`/invoices/${r.id}/edit`)}>
-                              Edit
-                            </Menu.Item>
-                            <Menu.Item
-                              leftSection={<IconPrinter size={16} />}
-                              component="a"
-                              href={`/invoices/${r.id}/print`}
-                              target="_blank"
-                            >
-                              Print or save PDF
-                            </Menu.Item>
-                            <Menu.Item leftSection={<IconCopy size={16} />} onClick={() => actions.duplicate(r)}>
-                              Duplicate
-                            </Menu.Item>
-                            <Menu.Divider />
-                            <Menu.Item color="red" leftSection={<IconTrash size={16} />} onClick={() => actions.remove(r)}>
-                              Delete
-                            </Menu.Item>
-                          </>
-                        )}
-                      </Menu.Dropdown>
-                    </Menu>
+                    <RowMenu r={r} onPay={setPaying} actions={actions} />
                   </Table.Td>
                 </Table.Tr>
               ))}
@@ -361,6 +319,104 @@ export function InvoicesPage() {
       </div>
 
       <PaymentModal invoice={paying} onClose={() => setPaying(null)} />
+    </div>
+  );
+}
+
+type Actions = ReturnType<typeof useInvoiceActions>;
+
+function RowMenu({ r, onPay, actions }: { r: InvoiceRow; onPay: (r: InvoiceRow) => void; actions: Actions }) {
+  const navigate = useNavigate();
+  const setPaying = onPay;
+  return (
+    <Menu position="bottom-end" withinPortal>
+      <Menu.Target>
+        <ActionIcon variant="subtle" color="gray" aria-label={`Actions for ${r.number}`}>
+          <IconDots size={18} />
+        </ActionIcon>
+      </Menu.Target>
+      <Menu.Dropdown>
+        {r.deleted ? (
+          <>
+            <Menu.Item leftSection={<IconRestore size={16} />} onClick={() => actions.restore(r)}>
+              Restore
+            </Menu.Item>
+            <Menu.Item color="red" leftSection={<IconTrash size={16} />} onClick={() => actions.purge(r)}>
+              Delete permanently
+            </Menu.Item>
+          </>
+        ) : (
+          <>
+            {r.doc_type === 'invoice' && r.balance > 0 && (
+              <Menu.Item leftSection={<IconCash size={16} />} onClick={() => setPaying(r)}>
+                Record payment
+              </Menu.Item>
+            )}
+            {r.doc_type === 'proforma' && r.status === 'open' && (
+              <Menu.Item leftSection={<IconFileExport size={16} />} onClick={() => actions.convert(r)}>
+                Convert to invoice
+              </Menu.Item>
+            )}
+            <Menu.Item leftSection={<IconEdit size={16} />} onClick={() => navigate(`/invoices/${r.id}/edit`)}>
+              Edit
+            </Menu.Item>
+            <Menu.Item
+              leftSection={<IconPrinter size={16} />}
+              component="a"
+              href={`/invoices/${r.id}/print`}
+              target="_blank"
+            >
+              Print or save PDF
+            </Menu.Item>
+            <Menu.Item leftSection={<IconCopy size={16} />} onClick={() => actions.duplicate(r)}>
+              Duplicate
+            </Menu.Item>
+            <Menu.Divider />
+            <Menu.Item color="red" leftSection={<IconTrash size={16} />} onClick={() => actions.remove(r)}>
+              Delete
+            </Menu.Item>
+          </>
+        )}
+      </Menu.Dropdown>
+    </Menu>
+  );
+}
+
+/** Phones: one card per document instead of a wide table. */
+function InvoiceCard({ r, onPay, actions }: { r: InvoiceRow; onPay: (r: InvoiceRow) => void; actions: Actions }) {
+  const navigate = useNavigate();
+  return (
+    <div className="sx-row-card" onClick={() => navigate(`/invoices/${r.id}`)}>
+      <Group justify="space-between" wrap="nowrap" gap="xs" align="flex-start">
+        <div style={{ minWidth: 0 }}>
+          <Anchor component={Link} to={`/invoices/${r.id}`} fw={600} onClick={(e) => e.stopPropagation()}>
+            {r.number}
+          </Anchor>
+          <Text size="sm" truncate>
+            {r.client_name}
+          </Text>
+        </div>
+        <Group gap={4} wrap="nowrap" onClick={(e) => e.stopPropagation()}>
+          <StatusBadge status={r.status} />
+          <RowMenu r={r} onPay={onPay} actions={actions} />
+        </Group>
+      </Group>
+      <Group justify="space-between" mt={8} wrap="nowrap" gap="xs">
+        <Text size="xs" c="dimmed" className="num" style={{ minWidth: 0 }}>
+          {fmtDate(r.issue_date)}
+          {r.due_date && ` · due ${fmtDate(r.due_date)}`}
+        </Text>
+        <div style={{ textAlign: 'right', flex: 'none' }}>
+          <Text size="sm" fw={600} className="num">
+            {money(r.total, r.currency)}
+          </Text>
+          {r.doc_type === 'invoice' && r.balance > 0 && r.balance !== r.total && (
+            <Text size="xs" c="dimmed" className="num">
+              {money(r.balance, r.currency)} due
+            </Text>
+          )}
+        </div>
+      </Group>
     </div>
   );
 }
