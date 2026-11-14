@@ -83,7 +83,6 @@ class InvoiceIn(BaseModel):
     place_of_supply: str = ""
     notes_title: str = Field(default="", max_length=60)
     notes: str = ""
-    terms: str = ""
     show_bank_details: bool = True
     items: list[ItemIn] = Field(min_length=1)
 
@@ -137,7 +136,6 @@ class InvoiceOut(InvoiceListOut):
     supply_type: str
     notes_title: str
     notes: str
-    terms: str
     show_bank_details: bool
     cgst: float
     sgst: float

@@ -72,7 +72,6 @@ export interface Business {
   invoice_prefix: string;
   proforma_prefix: string;
   default_due_days: number;
-  default_terms: string;
   default_notes: string;
 }
 
@@ -198,7 +197,6 @@ export interface Invoice extends InvoiceRow {
   supply_type: 'intra' | 'inter' | 'export';
   notes_title: string;
   notes: string;
-  terms: string;
   show_bank_details: boolean;
   cgst: number;
   sgst: number;
@@ -224,7 +222,6 @@ export interface InvoiceInput {
   place_of_supply: string;
   notes_title: string;
   notes: string;
-  terms?: string; // no longer edited or printed
   show_bank_details: boolean;
   items: ItemInput[];
 }

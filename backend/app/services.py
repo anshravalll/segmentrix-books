@@ -119,7 +119,6 @@ def to_full_out(session: Session, inv: Invoice) -> InvoiceOut:
         supply_type=inv.supply_type,
         notes_title=inv.notes_title,
         notes=inv.notes,
-        terms=inv.terms,
         show_bank_details=inv.show_bank_details,
         cgst=inv.cgst,
         sgst=inv.sgst,
@@ -189,7 +188,6 @@ def apply_invoice(session: Session, inv: Invoice | None, data: InvoiceIn) -> Inv
     inv.supply_type = kind
     inv.notes_title = data.notes_title.strip()
     inv.notes = data.notes
-    inv.terms = data.terms
     inv.show_bank_details = data.show_bank_details
     inv.subtotal = float(totals.subtotal)
     inv.cgst = float(totals.cgst)

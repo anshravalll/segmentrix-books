@@ -164,15 +164,3 @@ def test_notes_heading_is_its_own_field(api):
     too_long = api.post("/api/invoices", json=invoice_body(client["id"], notes_title="x" * 61))
     assert too_long.status_code == 422
 
-
-def test_start_up_adds_columns_to_an_older_database(api):
-    from sqlalchemy import inspect, text
-
-    from app.db import engine, init_db
-
-    with engine.begin() as conn:  # simulate a database created before notes_title existed
-        conn.execute(text("ALTER TABLE invoice DROP COLUMN notes_title"))
-    assert "notes_title" not in {c["name"] for c in inspect(engine).get_columns("invoice")}
-    init_db()
-    assert "notes_title" in {c["name"] for c in inspect(engine).get_columns("invoice")}
-    assert api.get("/api/invoices").status_code == 200

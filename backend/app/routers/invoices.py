@@ -205,7 +205,6 @@ def _as_input(session: Session, inv: Invoice, doc_type: str) -> InvoiceIn:
         place_of_supply=inv.place_of_supply,
         notes_title=inv.notes_title,
         notes=inv.notes,
-        terms=inv.terms,
         show_bank_details=inv.show_bank_details,
         items=[ItemIn(**i.model_dump(include=set(ItemIn.model_fields))) for i in items],
     )

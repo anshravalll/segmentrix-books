@@ -45,7 +45,6 @@ class BusinessBase(SQLModel):
     invoice_prefix: str = "INV"
     proforma_prefix: str = "PI"
     default_due_days: int = 15
-    default_terms: str = ""
     default_notes: str = ""
 
 
@@ -127,7 +126,6 @@ class Invoice(SQLModel, table=True):
     supply_type: str = "intra"  # intra | inter | export
     notes_title: str = ""  # heading printed above the notes; blank prints "Notes"
     notes: str = ""
-    terms: str = ""
     show_bank_details: bool = True
     subtotal: float = 0
     cgst: float = 0

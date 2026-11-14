@@ -38,7 +38,7 @@ const EMPTY_BUSINESS: Business = {
   gstin: '', pan: '', email: '', phone: '', website: '', logo: null, signature: null,
   signature_label: 'Authorised Signatory', bank_account_name: '', bank_account_number: '',
   bank_ifsc: '', bank_account_type: 'Current', bank_name: '', upi_id: '', invoice_prefix: 'INV',
-  proforma_prefix: 'PI', default_due_days: 15, default_terms: '', default_notes: '',
+  proforma_prefix: 'PI', default_due_days: 15, default_notes: '',
 };
 
 export function SettingsPage() {
