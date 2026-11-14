@@ -52,10 +52,10 @@ Running `seed.py` twice is safe: existing clients and numbers are skipped. To lo
 - Archive or restore; a client with invoices can't be deleted
 
 **Invoices**
-- Live editor: the invoice sheet updates beside the form as you type, and that same sheet is what prints
+- Editor: one form column; **Preview** (or Alt+P) opens the invoice full screen and updates as you type, and that same sheet is what prints. On 1920px+ screens a live preview also sits beside the form
 - Numbering `PREFIX/YY-YY/00001` per financial year (April to March), separate series for proforma (`PI`); numbers can be overridden and are unique
 - GST from the place of supply: same state as you gives CGST + SGST, another state gives IGST, outside India is an export with no GST
-- Amount in words (Indian lakh/crore), bank details, signature/stamp, notes (task list), terms
+- Bank details, signature/stamp, notes with their own heading (e.g. "Task List"; blank prints "Notes"), terms. Without bank details the notes print beside the totals
 - Payments with TDS, part-paid / paid / overdue status, collection bar (collected, due, overdue)
 - Proforma invoice to invoice conversion, duplicate, cancel (keeps the number), delete to a Deleted tab and restore
 - Print or save as PDF from the browser (`/invoices/:id/print`): a US Legal page laid out like the Refrens invoice (Open Sans, purple #6539C0), with every size measured from it
@@ -72,7 +72,7 @@ To move to a hosted Postgres later (Neon, Supabase, Railway and others have free
 DATABASE_URL=postgresql+psycopg://user:password@host:5432/dbname
 ```
 
-Tables are created on start-up. Add Alembic migrations before changing models once real data is in a hosted database.
+Tables are created on start-up, and columns added in later versions (listed in `backend/app/db.py`) are added to an existing database automatically. Move to Alembic migrations before making bigger model changes once real data is in a hosted database.
 
 ## Connecting your portal
 

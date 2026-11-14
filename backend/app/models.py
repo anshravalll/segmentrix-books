@@ -125,6 +125,7 @@ class Invoice(SQLModel, table=True):
     currency: str = "INR"
     place_of_supply: str = ""  # GST state code, or "96" for other countries
     supply_type: str = "intra"  # intra | inter | export
+    notes_title: str = ""  # heading printed above the notes; blank prints "Notes"
     notes: str = ""
     terms: str = ""
     show_bank_details: bool = True

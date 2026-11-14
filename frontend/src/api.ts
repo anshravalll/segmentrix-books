@@ -196,6 +196,7 @@ export interface Invoice extends InvoiceRow {
   po_date: string | null;
   place_of_supply: string;
   supply_type: 'intra' | 'inter' | 'export';
+  notes_title: string;
   notes: string;
   terms: string;
   show_bank_details: boolean;
@@ -221,6 +222,7 @@ export interface InvoiceInput {
   po_date: string | null;
   currency: string;
   place_of_supply: string;
+  notes_title: string;
   notes: string;
   terms: string;
   show_bank_details: boolean;

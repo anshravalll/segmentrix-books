@@ -266,7 +266,7 @@
       "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
       "po_number": "ATPL/PO/2026/014",
       "po_date": "2026-04-02",
-      "notes": "Task list\nProduction module (96 hrs x 1,200.00)\nOn-site training at Sachin GIDC, 2 days",
+      "notes": "Production module (96 hrs x 1,200.00)\nOn-site training at Sachin GIDC, 2 days",
       "payments": [
         {
           "paid_on": "2026-05-02",
@@ -276,7 +276,8 @@
           "reference": "NEFT N1240098",
           "note": "TDS 10% u/s 194J"
         }
-      ]
+      ],
+      "notes_title": "Task List"
     },
     {
       "client": "Bluepeak Analytics Pvt. Ltd.",
@@ -506,7 +507,8 @@
       "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
       "po_number": "ATPL/PO/2026/051",
       "po_date": "2026-10-01",
-      "notes": "Task list\nDispatch planning, e-way bill fields, gate pass print"
+      "notes": "Dispatch planning, e-way bill fields, gate pass print",
+      "notes_title": "Task List"
     },
     {
       "client": "Hillcrest Clinics",

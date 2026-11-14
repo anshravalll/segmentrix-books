@@ -9,7 +9,7 @@ import os
 from collections.abc import Iterator
 from pathlib import Path
 
-from sqlalchemy import event
+from sqlalchemy import event, inspect, text
 from sqlmodel import Session, SQLModel, create_engine
 
 DEFAULT_DB = Path(__file__).resolve().parent.parent / "data" / "books.db"
@@ -38,6 +38,27 @@ def init_db() -> None:
     from . import models  # noqa: F401  (register tables)
 
     SQLModel.metadata.create_all(engine)
+    _add_missing_columns()
+
+
+# Columns added after the first release. create_all() makes new tables but never alters existing
+# ones, so a database created earlier gets these added on start-up. Add new columns here until
+# the app moves to Alembic migrations.
+_ADDED_COLUMNS = {
+    "invoice": {"notes_title": "VARCHAR NOT NULL DEFAULT ''"},
+}
+
+
+def _add_missing_columns() -> None:
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for table, columns in _ADDED_COLUMNS.items():
+            if not insp.has_table(table):
+                continue
+            have = {c["name"] for c in insp.get_columns(table)}
+            for name, ddl in columns.items():
+                if name not in have:
+                    conn.execute(text(f'ALTER TABLE "{table}" ADD COLUMN {name} {ddl}'))
 
 
 def get_session() -> Iterator[Session]:

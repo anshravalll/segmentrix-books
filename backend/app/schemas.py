@@ -81,6 +81,7 @@ class InvoiceIn(BaseModel):
     po_date: Optional[date] = None
     currency: str = "INR"
     place_of_supply: str = ""
+    notes_title: str = Field(default="", max_length=60)
     notes: str = ""
     terms: str = ""
     show_bank_details: bool = True
@@ -134,6 +135,7 @@ class InvoiceOut(InvoiceListOut):
     po_date: Optional[date]
     place_of_supply: str
     supply_type: str
+    notes_title: str
     notes: str
     terms: str
     show_bank_details: bool

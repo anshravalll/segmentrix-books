@@ -117,6 +117,7 @@ def to_full_out(session: Session, inv: Invoice) -> InvoiceOut:
         po_date=inv.po_date,
         place_of_supply=inv.place_of_supply,
         supply_type=inv.supply_type,
+        notes_title=inv.notes_title,
         notes=inv.notes,
         terms=inv.terms,
         show_bank_details=inv.show_bank_details,
@@ -186,6 +187,7 @@ def apply_invoice(session: Session, inv: Invoice | None, data: InvoiceIn) -> Inv
     inv.currency = data.currency
     inv.place_of_supply = place
     inv.supply_type = kind
+    inv.notes_title = data.notes_title.strip()
     inv.notes = data.notes
     inv.terms = data.terms
     inv.show_bank_details = data.show_bank_details
