@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 import type { Business, ClientInput, DocType, Invoice, InvoiceStatus } from '../api';
 import { fmtDate } from '../lib/format';
 import { OTHER_COUNTRY, stateName } from '../lib/states';
@@ -74,6 +76,16 @@ function Amount({ value, currency, whole }: { value: number; currency: string; w
       {n}
     </span>
   );
+}
+
+/**
+ * An uploaded image that renders nothing (not the browser's empty "broken image" box) when the
+ * file can't be displayed, e.g. a HEIC photo or a damaged upload.
+ */
+function SafeImg({ src, alt, className, fallback = null }: { src: string; alt: string; className?: string; fallback?: React.ReactNode }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
+  return failed ? <>{fallback}</> : <img className={className} src={src} alt={alt} onError={() => setFailed(true)} />;
 }
 
 function addressLines(a: PartyLike) {
@@ -166,7 +178,7 @@ export function InvoiceDocument({ doc }: { doc: DocView }) {
               <dd>{doc.po_date ? fmtDate(doc.po_date) : '-'}</dd>
             </dl>
           </div>
-          {b.logo && <img className="doc-logo" src={b.logo} alt={b.name} />}
+          {b.logo && <SafeImg className="doc-logo" src={b.logo} alt={b.name ?? ''} />}
         </header>
 
         <section className="doc-parties">
@@ -213,7 +225,7 @@ export function InvoiceDocument({ doc }: { doc: DocView }) {
                   <td className="l">{i + 1}.</td>
                   <td className="l">
                     {it.name || <span className="doc-muted">Item name</span>}
-                    {it.hsn_sac && <span className="doc-small"> (HSN/SAC: {it.hsn_sac})</span>}
+                    {it.hsn_sac && <span className="doc-small doc-hsn">HSN/SAC: {it.hsn_sac}</span>}
                     {it.description && <div className="doc-small doc-desc">{it.description}</div>}
                   </td>
                   <td>{Number(it.quantity).toLocaleString('en-IN')}</td>
@@ -274,7 +286,11 @@ export function InvoiceDocument({ doc }: { doc: DocView }) {
               <div className="r"><Amount value={doc.total} currency={cur} /></div>
             </div>
             <div className="doc-sign">
-              {b.signature ? <img src={b.signature} alt="Signature" /> : <div className="doc-sign-space" />}
+              {b.signature ? (
+                <SafeImg src={b.signature} alt="Signature" fallback={<div className="doc-sign-space" />} />
+              ) : (
+                <div className="doc-sign-space" />
+              )}
               <div>{b.signature_label || 'Authorised Signatory'}</div>
             </div>
           </div>

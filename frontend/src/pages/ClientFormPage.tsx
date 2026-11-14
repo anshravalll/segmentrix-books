@@ -136,7 +136,7 @@ export function ClientFormPage() {
   const india = v.country === 'India';
 
   return (
-    <div className="sx-page" style={{ maxWidth: 920 }}>
+    <div className="sx-page sx-page-form">
       <Group gap="sm" mb="lg">
         <ActionIcon variant="subtle" color="gray" component={Link} to="/clients" aria-label="Back to clients">
           <IconArrowLeft size={20} />

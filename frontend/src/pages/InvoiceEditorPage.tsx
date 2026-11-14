@@ -330,7 +330,7 @@ export function InvoiceEditorPage() {
   const docLabel = v.doc_type === 'proforma' ? 'proforma invoice' : 'invoice';
 
   return (
-    <div className="sx-page" style={{ maxWidth: 1480 }}>
+    <div className="sx-page">
       <Group justify="space-between" mb="lg" wrap="wrap">
         <Group gap="sm">
           <ActionIcon variant="subtle" color="gray" component={Link} to={editing ? `/invoices/${editing}` : '/invoices'} aria-label="Back">
