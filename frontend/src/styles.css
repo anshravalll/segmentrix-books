@@ -686,11 +686,26 @@ body {
    just under the bank box when there is one. Their text wraps around the signature. */
 .doc-lower > .doc-note {
   clear: left;
-  margin-top: 7.14pt;
+  margin-top: 0;
 }
 
-.doc-lower > .doc-note[data-under-bank] {
-  margin-top: 13.88pt;
+/* The space above the notes lives on the float they clear: a cleared block's own top margin is
+   swallowed by the clearance, which left the notes touching the bank box. Same 12.83pt gap as
+   between the items table and the bank box; without a bank box the spacer ends level with the
+   signature image (its 7.14pt top margin). */
+.doc-lower[data-notes] > .doc-bank {
+  margin-bottom: 12.83pt;
+}
+
+.doc-totals-spacer {
+  margin-bottom: 7.14pt;
+}
+
+/* Notes that wrap beside the signature keep the bank-to-totals gutter from it, and once they
+   run full width they start one section gap below it. */
+.doc-lower[data-notes] > .doc-lower-right {
+  margin-left: 24.8pt;
+  margin-bottom: 12.83pt;
 }
 
 /* Long invoices run onto a second page without splitting a row, box or the totals. */

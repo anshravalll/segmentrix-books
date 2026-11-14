@@ -137,7 +137,7 @@ export function InvoiceDocument({ doc }: { doc: DocView }) {
   const showBank = doc.show_bank_details && !!(b.bank_account_number || b.upi_id);
   const notes = doc.notes.trim()
     ? (
-        <section className="doc-note" data-under-bank={showBank || undefined}>
+        <section className="doc-note">
           <h2 className="doc-h3">{doc.notes_title?.trim() || 'Notes'}</h2>
           <p>{doc.notes.trim()}</p>
         </section>
@@ -273,7 +273,7 @@ export function InvoiceDocument({ doc }: { doc: DocView }) {
           start beside the signature (under the bank box when it is shown), wrap around it, and
           use the full width once they are past it. Floats do this; a grid can't.
         */}
-        <section className="doc-lower">
+        <section className="doc-lower" data-notes={notes ? true : undefined}>
           {showBank ? (
             <div className="doc-box doc-bank">
               <h2 className="doc-h3">Bank Details</h2>
