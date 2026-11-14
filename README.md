@@ -52,10 +52,12 @@ Running `seed.py` twice is safe: existing clients and numbers are skipped. To lo
 - Archive or restore; a client with invoices can't be deleted
 
 **Invoices**
-- Editor: one form column; **Preview** (or Alt+P) opens the invoice full screen and updates as you type, and that same sheet is what prints. On 1920px+ screens a live preview also sits beside the form
+- Editor: one form column with its actions (Preview, Cancel, Save) in the page header, which stays pinned at the top while you scroll. **Preview** (or Alt+P) opens the invoice full screen, shows whether it is saved, and can save from there; that same sheet is what prints. On 1920px+ screens a live preview also sits beside the form
+- Forms mark unsaved changes and ask before you leave without saving
 - Numbering `PREFIX/YY-YY/00001` per financial year (April to March), separate series for proforma (`PI`); numbers can be overridden and are unique
 - GST from the place of supply: same state as you gives CGST + SGST, another state gives IGST, outside India is an export with no GST
-- Bank details, signature/stamp, notes with their own heading (e.g. "Task List"; blank prints "Notes"), terms. Without bank details the notes print beside the totals
+- Bank details, signature/stamp, and notes under a heading you rename in place (e.g. "Task List"; blank prints "Notes"). Notes print beside the signature and continue full width below it
+- Logo and signature uploads: drag and drop or choose a file; images a browser can't display are refused
 - Payments with TDS, part-paid / paid / overdue status, collection bar (collected, due, overdue)
 - Proforma invoice to invoice conversion, duplicate, cancel (keeps the number), delete to a Deleted tab and restore
 - Print or save as PDF from the browser (`/invoices/:id/print`): a US Legal page laid out like the Refrens invoice (Open Sans, purple #6539C0), with every size measured from it

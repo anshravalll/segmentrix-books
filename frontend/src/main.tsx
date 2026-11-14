@@ -1,5 +1,6 @@
 import '@mantine/core/styles.css';
 import '@mantine/dates/styles.css';
+import '@mantine/dropzone/styles.css';
 import '@mantine/notifications/styles.css';
 import './styles.css';
 
@@ -9,7 +10,7 @@ import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 
 import { Layout } from './components/Layout';
 import { ClientFormPage } from './pages/ClientFormPage';
@@ -25,29 +26,33 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 15_000, refetchOnWindowFocus: false, retry: 1 } },
 });
 
+// A data router (not <BrowserRouter>) so forms can ask before you leave with unsaved changes.
+const router = createBrowserRouter([
+  { path: '/invoices/:id/print', element: <InvoicePrintPage /> },
+  {
+    element: <Layout />,
+    children: [
+      { index: true, element: <Navigate to="/invoices" replace /> },
+      { path: '/invoices', element: <InvoicesPage /> },
+      { path: '/invoices/new', element: <InvoiceEditorPage /> },
+      { path: '/invoices/:id', element: <InvoiceViewPage /> },
+      { path: '/invoices/:id/edit', element: <InvoiceEditorPage /> },
+      { path: '/clients', element: <ClientsPage /> },
+      { path: '/clients/new', element: <ClientFormPage /> },
+      { path: '/clients/:id/edit', element: <ClientFormPage /> },
+      { path: '/settings', element: <SettingsPage /> },
+      { path: '*', element: <Navigate to="/invoices" replace /> },
+    ],
+  },
+]);
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MantineProvider theme={theme} defaultColorScheme="light">
       <QueryClientProvider client={queryClient}>
         <ModalsProvider>
           <Notifications position="bottom-right" />
-          <BrowserRouter>
-            <Routes>
-              <Route path="/invoices/:id/print" element={<InvoicePrintPage />} />
-              <Route element={<Layout />}>
-                <Route index element={<Navigate to="/invoices" replace />} />
-                <Route path="/invoices" element={<InvoicesPage />} />
-                <Route path="/invoices/new" element={<InvoiceEditorPage />} />
-                <Route path="/invoices/:id" element={<InvoiceViewPage />} />
-                <Route path="/invoices/:id/edit" element={<InvoiceEditorPage />} />
-                <Route path="/clients" element={<ClientsPage />} />
-                <Route path="/clients/new" element={<ClientFormPage />} />
-                <Route path="/clients/:id/edit" element={<ClientFormPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-                <Route path="*" element={<Navigate to="/invoices" replace />} />
-              </Route>
-            </Routes>
-          </BrowserRouter>
+          <RouterProvider router={router} />
         </ModalsProvider>
       </QueryClientProvider>
     </MantineProvider>

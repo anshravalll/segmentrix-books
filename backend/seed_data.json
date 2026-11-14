@@ -20,8 +20,7 @@
     "upi_id": "segmentrix@demobank",
     "invoice_prefix": "PSI",
     "proforma_prefix": "PI",
-    "default_due_days": 15,
-    "default_terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction."
+    "default_due_days": 15
   },
   "clients": [
     {
@@ -226,7 +225,6 @@
           "gst_rate": 18
         }
       ],
-      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
       "payments": [
         {
           "paid_on": "2026-02-24",
@@ -263,7 +261,6 @@
           "gst_rate": 18
         }
       ],
-      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
       "po_number": "ATPL/PO/2026/014",
       "po_date": "2026-04-02",
       "notes": "Production module (96 hrs x 1,200.00)\nOn-site training at Sachin GIDC, 2 days",
@@ -304,7 +301,6 @@
           "gst_rate": 18
         }
       ],
-      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
       "payments": [
         {
           "paid_on": "2026-06-05",
@@ -332,7 +328,6 @@
           "gst_rate": 18
         }
       ],
-      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
       "notes": "Raised in error; replaced by proforma PI/26-27/00001.",
       "cancelled": true
     },
@@ -352,7 +347,6 @@
           "gst_rate": 0
         }
       ],
-      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
       "currency": "USD",
       "notes": "Export of services under LUT without payment of IGST.",
       "payments": [
@@ -382,7 +376,6 @@
           "gst_rate": 18
         }
       ],
-      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
       "payments": [
         {
           "paid_on": "2026-09-03",
@@ -418,8 +411,7 @@
           "rate": 9000,
           "gst_rate": 18
         }
-      ],
-      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction."
+      ]
     },
     {
       "client": "Coastline Foods LLP",
@@ -447,7 +439,6 @@
           "gst_rate": 18
         }
       ],
-      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
       "notes": "50% advance to start the work."
     },
     {
@@ -475,7 +466,6 @@
           "gst_rate": 18
         }
       ],
-      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
       "from_proforma": "PI/26-27/00001",
       "payments": [
         {
@@ -504,7 +494,6 @@
           "gst_rate": 18
         }
       ],
-      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
       "po_number": "ATPL/PO/2026/051",
       "po_date": "2026-10-01",
       "notes": "Dispatch planning, e-way bill fields, gate pass print",
@@ -534,8 +523,7 @@
           "rate": 6000,
           "gst_rate": 18
         }
-      ],
-      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction."
+      ]
     },
     {
       "client": "Bluepeak Analytics Pvt. Ltd.",
@@ -553,7 +541,6 @@
           "gst_rate": 18
         }
       ],
-      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
       "deleted": true
     },
     {
@@ -562,7 +549,6 @@
       "number": "PI/26-27/00002",
       "issue_date": "2026-11-08",
       "due_date": "2026-11-22",
-      "terms": "1. Payment due within 15 days of the invoice date.\n2. Interest at 18% p.a. on payments received after the due date.\n3. Subject to Vadodara jurisdiction.",
       "items": [
         {
           "name": "Export documentation portal",

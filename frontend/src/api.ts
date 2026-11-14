@@ -224,7 +224,7 @@ export interface InvoiceInput {
   place_of_supply: string;
   notes_title: string;
   notes: string;
-  terms: string;
+  terms?: string; // no longer edited or printed
   show_bank_details: boolean;
   items: ItemInput[];
 }
